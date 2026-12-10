@@ -1,97 +1,48 @@
-# template-projeto-aprendizado-de-maquina
+# Rastreamento de Ransomware em Criptoativos (BitcoinHeist)
 
-Insira aqui uma introdução para que o leitor entenda o contexto e os problemas identificados. Tente apresentar uma justificativa para o projeto. É desejável que também se insira um [graphical abstract](https://www.elsevier.com/authors/tools-and-resources/visual-abstract).
+Projeto da disciplina de **Aprendizado de Máquina** (Especialização em Segurança Cibernética com foco em DevOps — UNIFOR), desenvolvido pela **Equipe Perai Perai** sobre o **Tema 08 — Ransomware e rastreamento de criptoativos**.
 
-## Objetivos e resultados chave
+O projeto aplica a metodologia **CRISP-DM** sobre dados reais de transações Bitcoin (**BitcoinHeist Ransomware Address Dataset**, UCI ID 526) para detectar endereços ligados a ransomware, identificar perfis semelhantes entre famílias e mapear seus períodos históricos de atividade (2009–2018).
 
-Em termos simples, os "Objetivos" se relacionam com a meta do projeto, e os "Resultados-Chave" expressam como essa meta será alcançada. Os Objetivos e resultados chave devem ser definidos no início de um projeto. A ideia é escolher uma métrica associada a um projeto e defini-la como o objetivo. Isso mostra a meta que você deseja alcançar. Em seguida, os resultados-chave são definidos para mostrar como atingir o objetivo. Os resultados principais são mensuráveis ​​e geralmente limitados a três a cinco por objetivo.
+## Objetivos e resultados-chave
 
-Em síntese, os objetivos estão ligados as entregas e os resultados chave aos passos que precisam se seguir para conseguir alcançar os resultados.
-Exemplo de objetivos e resultados chave aplicados a projetos de ciência de dados.
-
- - Realizar uma análise exploratória de dados de <conjunto de dados>
-    - Indentificar variáveis, descrevê-las e definir os tipos de dados
-    - Realizar transformação de variáveis (codificação)
-    - Tratar de valores faltantes e valores discrepantes
-    - ...
- - Criar modelo de detecção de fakenews
-    - Realizar transformação de dados textuais utilizando o tf-idf
-    - ...
- - ...
+- **Detectar endereços e famílias de ransomware (Supervisionado)**
+  - Dividir os dados respeitando estritamente o eixo temporal (`year` <= 2016 para treino; > 2016 para teste), sem embaralhamento aleatório e sem a coluna `address`.
+  - Comparar modelos supervisionados com tratamento de desbalanceamento extremo usando **PR-AUC**, **Recall** da classe positiva e **F1-macro**.
+- **Agrupar famílias e identificar anomalias sem rótulos (Não Supervisionado)**
+  - Remover `label` antes da modelagem, aplicar `log1p` e padronização, e executar K-Means, GMM, PCA e Isolation Forest/LOF, validando os grupos *a posteriori*.
+- **Mapear a atividade temporal e o perfil das famílias (EDA)**
+  - Construir a data calendário real (`year` + `day`), analisar distribuições em escala logarítmica e documentar limitações metodológicas (`white` limitado a 1K/dia e rótulo ruidoso).
 
 ## Conteúdo
 
-Utilize esta seção para descrever o que cada notebook faz. Se tiver gerado algum relatório, também utilize essa seção para descrevêlo. Isso facilitará a leitura.
+- `data/raw/BitcoinHeistData.csv` — Base bruta imutável (2.916.697 registros × 10 colunas).
+- `references/dicionario-dados.md` — Dicionário completo das 10 variáveis originais, derivadas e limitações.
+- `notebooks/01_estatistica_descritiva.ipynb` — Resumo numérico, comparação `white` vs. `ransomware` e frequências de `label` e `year`.
+- `notebooks/02_visualizacao_dados.ipynb` — Distribuições em `log1p`, heatmap mensal das famílias e boxplots comparativos.
+- `notebooks/03_limpeza_dados.ipynb` — Auditoria de nulos, infinitos, duplicados, domínio (`year`, `day`) e remoção de `address`.
+- `notebooks/04_transformacao_dados.ipynb` — Engenharia de atributos (`date`, `is_ransomware`, `income_faixa`), `log1p` e exportação da divisão temporal para `data/processed/`.
+- `notebooks/05_analise_exploratoria.ipynb` — Correlação de Spearman, perfil comportamental das famílias e análise das faixas de valor sobre o conjunto de treino.
+- `docs/` — Documentação viva do projeto publicada com MkDocs Material.
 
 ## Utilização
 
-Descreva aqui quais os passos necessários (dependências externas, comandos, etc.) para replicar o seu projeto. Instalação de dependências necessárias, criação de ambientes virtuais, etc. Este modelo é baseado em um projeto utilizando o [uv](https://docs.astral.sh/uv/) como gerenciador de dependências e ambientes virtuais. Você pode utilizar o `conda`, ambientes virtuais genéricos do Python ou até mesmo containers do docker. Mas tente fazer algo que seja facilmente reprodutível.
-
-Passos básicos com o `uv`:
+Este projeto utiliza o [`uv`](https://docs.astral.sh/uv/) para gerenciar a versão do Python (`.python-version`) e todas as dependências (`pyproject.toml` e `uv.lock`).
 
 ```bash
-# Instalar o uv (caso ainda não tenha)
-# https://docs.astral.sh/uv/getting-started/installation/
-
-# Criar o ambiente virtual e instalar todas as dependências (usa o uv.lock)
+# Criar o ambiente virtual e instalar todas as dependências
 uv sync
-
-# Instalar os hooks de pre-commit (ruff + nbstripout)
-uv run pre-commit install
 
 # Listar as tarefas disponíveis do projeto
 uv run invoke --list
 
-# Exemplos de tarefas
-uv run invoke lab     # Abre o JupyterLab
-uv run invoke app     # Executa a aplicação Streamlit
-uv run invoke docs    # Serve a documentação localmente
-uv run invoke lint    # Verifica o código com o ruff
-uv run invoke test    # Executa os testes com o pytest
+# Abrir o JupyterLab para executar os notebooks
+uv run invoke lab
 
-# Adicionar uma nova dependência
-uv add <pacote>
-
-# Adicionar uma dependência de desenvolvimento ou de documentação
-uv add --group dev <pacote>
-uv add --group docs <pacote>
+# Subir a documentação MkDocs localmente
+uv run invoke docs
 ```
-
-A versão do Python utilizada está fixada em [`.python-version`](.python-version); o `uv` instala e usa essa versão automaticamente.
 
 ## Desenvolvedores
- - [Contribuidor 1](http://github.com/contribuidor_1)
- - [Contribuidor 2](http://github.com/contribuidor_2)
 
-## Organização de diretórios
-
-> **Nota**: essa seção é somente para entendimento do usuário do template. Por favor removê-la quando for atualizar este `README.md`
-
-```
-.
-├── .github/                # Templates de issues/PRs e CODEOWNERS
-├── data/                   # Diretório contendo todos os arquivos de dados (Geralmente está no git ignore ou git LFS)
-│   ├── external/           # Arquivos de dados de fontes externas
-│   ├── processed/          # Arquivos de dados processados
-│   └── raw/                # Arquivos de dados originais, imutáveis
-├── docs/                   # Documentação do projeto publicada com o MkDocs
-├── models/                 # Modelos treinados e serializados, predições ou resumos de modelos
-├── notebooks/              # Diretório contendo todos os notebooks utilizados nos passos
-├── references/             # Dicionários de dados, manuais e todo o material exploratório
-├── reports/                # Análises geradas como html, latex, etc
-│   └── figures/            # Imagens utilizadas nas análises
-├── src/                    # Código fonte utilizado nesse projeto
-│   ├── data/               # Classes e funções utilizadas para download e processamento de dados
-│   ├── deployment/         # Classes e funções utilizadas para implantação do modelo
-│   └── model/              # Classes e funções utilizadas para modelagem
-├── tests/                  # Testes automatizados executados com o pytest
-├── .pre-commit-config.yaml # Hooks de qualidade executados antes de cada commit (ruff, nbstripout)
-├── .python-version         # Versão do Python utilizada pelo uv para criar o ambiente
-├── LICENSE                 # Licença do projeto
-├── mkdocs.yml              # Configuração do site de documentação
-├── pyproject.toml          # Arquivo de dependências para reprodução do projeto
-├── uv.lock                 # Arquivo com subdependências do projeto principal (lockfile do uv)
-├── README.md               # Informações gerais do projeto
-└── tasks.py                # Arquivo com funções para criação de tarefas utilizadas pelo invoke
-
-```
+- **Equipe Perai Perai** — Especialização em Segurança Cibernética e DevOps (UNIFOR)

@@ -1,84 +1,34 @@
 # Análise exploratória
 
-Esta página resume **o desenho** da análise exploratória: quais notebooks existem, o que cada
-um responde e as decisões metodológicas que valem para todos. Os resultados em si ficam nas
-figuras de `reports/figures/` e nas tabelas de `data/processed/`.
-
-!!! tip "Como preencher esta página"
-    Preencha depois de [Entendimento dos dados](entendimento-dados.md): a EDA parte dos
-    achados de qualidade registrados lá.
-
-    Regras práticas:
-
-    - um notebook por **objetivo de negócio**, não por técnica — assim dá para rastrear cada
-      entrega até o critério de aceite que ela atende;
-    - a página descreve o **desenho**, não os resultados; achado que interessa ao negócio vai
-      para a página do objetivo correspondente;
-    - toda decisão que muda a leitura de um gráfico (percentual × volume, média × mediana,
-      como tratar ausência) fica registrada em **Escolhas metodológicas** — é o que impede a
-      discussão de recomeçar do zero a cada revisão;
-    - se os notebooks são commitados sem saída (`nbstripout`), então **toda figura e tabela
-      relevante precisa ser persistida em disco**, ou o resultado se perde.
+Esta página resume **o desenho** da análise exploratória (EDA): quais notebooks existem, o que cada um responde e as decisões metodológicas adotadas pela **Equipe Perai Perai**.
 
 ## Mapa dos notebooks
 
 | Notebook | Objetivo | Recorte | Saída principal |
 |:---|:-:|:---|:---|
-| `NN-objN-nome.ipynb` | &lt;n&gt; | &lt;recorte de dados&gt; | &lt;o que o notebook produz&gt; |
-| `NN-objN-nome.ipynb` | &lt;n&gt; | &lt;recorte de dados&gt; | &lt;o que o notebook produz&gt; |
-| `NN-objN-nome.ipynb` | &lt;n&gt; | &lt;recorte de dados&gt; | &lt;o que o notebook produz&gt; |
+| `01_estatistica_descritiva.ipynb` | 3 | Base bruta completa | Resumo numérico (`describe`, mediana, skew) e frequências de `label` e `year` |
+| `02_visualizacao_dados.ipynb` | 3 | Todos os ransomwares + amostra de 100k `white` | Histogramas em `log1p`, heatmap mensal das famílias e boxplots comparativos |
+| `03_limpeza_dados.ipynb` | 1, 2 | Base bruta completa | Auditoria de nulos, infinitos, duplicados, domínio (`year`, `day`) e remoção de `address` |
+| `04_transformacao_dados.ipynb` | 1, 2 | Base limpa dividida por ano (`<= 2016` / `> 2016`) | `bitcoinheist_train.parquet` e `bitcoinheist_test.parquet` em `data/processed/` |
+| `05_analise_exploratoria.ipynb` | 1, 2, 3 | Apenas conjunto de treino (`<= 2016`) | Correlação de Spearman, perfil por família e tabela cruzada de `income_faixa` |
 
 A coluna **Objetivo** referencia a numeração dos [critérios de sucesso](criterios-sucesso.md).
 
 ## Desenho da EDA
 
-<span style="color:red">**Descreva o roteiro do notebook de análise exploratória e sobre
-quais variáveis ele é aplicado.**</span>
+O roteiro da EDA foi estruturado para diagnosticar escalas, identificar períodos ativos de cada família e evitar qualquer vazamento do conjunto de teste antes da modelagem:
 
 | Seção | Técnica | O que responde |
 |:---|:---|:---|
-| Valores ausentes | &lt;como a ausência é medida&gt; | a ausência é aleatória ou estrutural? |
-| Univariada | &lt;técnica&gt; | como cada variável se distribui? |
-| Outliers | &lt;critério de corte&gt; | há valor implausível? |
-| Bivariada | &lt;medida de associação&gt; | quais variáveis andam juntas? |
-| Multivariada | &lt;técnica de redução ou associação&gt; | que estrutura existe no conjunto? |
-| Temporal | &lt;como a evolução é medida&gt; | o comportamento mudou ao longo do tempo? |
+| Distribuições univariadas | Estatística descritiva (`median`, `std`, `skew`) + histogramas `log1p` | Qual é a assimetria das variáveis e quais exigem escala logarítmica? |
+| Frequências e desbalanceamento | Contagem de `label` e tabela cruzada por `year` | Qual a proporção `white` vs. ransomware e quantas amostras há por família? |
+| Série temporal de famílias | Heatmap de `label` × `ano_mes` (`year` + `day`) | Em que época cada família esteve ativa e qual ano usar para corte treino/teste? |
+| Comparação de classes | Boxplots em `log1p` (`white` vs. `ransomware`) | Quais métricas de grafo mais distinguem transações de ransomware? |
+| Relações multivariadas | Matriz de correlação de **Spearman** no treino | Quais variáveis são redundantes ou fortemente associadas entre si? |
 
-![](imagens/eda-steps.png)
+## Escolhas metodológicas
 
-### Escolhas metodológicas
-
-Cada item declara **a decisão** e **o motivo** — o motivo é o que evita que a decisão seja
-revertida por engano depois.
-
-??? note "Decisões que costumam entrar aqui"
-    - **percentual × volume** ao comparar grupos de tamanhos muito diferentes: valor
-      absoluto mede tamanho, não comportamento;
-    - **como tratar a ausência**: calcular sobre a base com informação e reportar o
-      percentual ausente, em vez de descartar linhas ou tratar a sentinela como categoria;
-    - **associação em vez de contagem cruzada**: a tabela de contingência bruta é dominada
-      pelas categorias grandes;
-    - **média × mediana** quando existe cauda longa legítima;
-    - **amostragem** em cálculos de custo quadrático, quando a leitura comparativa não muda.
-
-- <span style="color:red">**Decisão — e por quê.**</span>
-- <span style="color:red">**Decisão — e por quê.**</span>
-- <span style="color:red">**Decisão — e por quê.**</span>
-
-## Reprodução
-
-```bash
-# comando que executa os notebooks na ordem
-uv run invoke notebooks
-```
-
-<span style="color:red">**Registre se os notebooks são versionados sem saída e onde as
-figuras e tabelas ficam persistidas.**</span>
-
-## Dados por trás de cada gráfico
-
-Boa prática: exportar a tabela-fonte de cada figura no mesmo momento em que a figura é
-gravada, de modo que o dado não tenha como divergir do gráfico.
-
-<span style="color:red">**Indique o diretório de exportação, o formato do CSV (separador e
-decimal) e a função responsável por gravar figura e dado juntos.**</span>
+1. **Uso de `np.log1p` em vez de escala linear:** adotado em gráficos e transformações porque `income` e `weight` têm cauda longuíssima à direita.
+2. **Mediana e quartis além da média:** a média é puxada por endereços de altíssimo volume ("baleias"); a mediana representa melhor o comportamento típico de cada família.
+3. **Amostragem de `white` apenas para visualização:** nos gráficos (`02_visualizacao_dados.ipynb`) e na matriz de Spearman (`05_analise_exploratoria.ipynb`), mantemos **100% dos registros de ransomware** e amostramos 100.000 `white` para manter os plots legíveis e rápidos sem distorcer a classe minoritária.
+4. **EDA multivariada restrita ao treino (`<= 2016`):** no notebook `05_analise_exploratoria.ipynb`, as correlações e perfis são calculados apenas sobre `bitcoinheist_train.parquet` para não vazar padrões do futuro (`2017–2018`).

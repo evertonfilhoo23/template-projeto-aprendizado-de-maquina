@@ -189,4 +189,5 @@ cython_debug/
 
 # Dados brutos e arquivos de lock locais
 data/raw/*.csv
+data/processed/*.parquet
 .~lock.*#

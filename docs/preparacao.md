@@ -1,114 +1,45 @@
 # Preparação dos dados
 
-Esta página descreve **o que foi feito com os dados** entre a origem e a análise: como eles
-são materializados, que regras de limpeza foram aplicadas e como a transformação é
-conferida.
-
-!!! tip "Como preencher esta página"
-    Preencha em par com [Entendimento dos dados](entendimento-dados.md): lá ficam os achados
-    de qualidade, aqui ficam as decisões tomadas a respeito deles.
-
-    Regras práticas:
-
-    - separe os dados em **camadas** e trate a camada bruta como imutável — reprocessar deve
-      sempre partir dela, nunca de um arquivo editado à mão;
-    - toda regra de limpeza vem acompanhada do **motivo**; regra sem motivo é removida na
-      primeira refatoração e o problema volta;
-    - a carga precisa ser **idempotente**: reexecutar não pode duplicar dado nem exigir
-      recomeçar do zero;
-    - registre as **conferências** que provam que a transformação não perdeu nem inventou
-      dado — é o que permite confiar nos números depois;
-    - decisão sobre outlier é decisão de negócio, não de código: declare se o extremo é
-      legítimo e o que foi feito com ele.
+Esta página descreve **o que foi feito com os dados** entre a origem (`data/raw`) e a base pronta para modelagem (`data/processed`), documentando limpeza, transformações e divisão temporal.
 
 ## Arquitetura em camadas
 
 ```mermaid
 flowchart TD
-    A["Origem<br/>formato e volume"] -->|"módulo de ingestão"| B
-    B["data/raw<br/>cópia imutável"] -->|"módulo de preparação"| C
-    C["data/processed/base curada<br/>colunas selecionadas e limpas"] --> D
-    D["data/processed/agregados<br/>um por objetivo"]
+    A["UCI ID 526<br/>BitcoinHeistData.csv (~225 MB)"] -->|"download manual"| B
+    B["data/raw/BitcoinHeistData.csv<br/>cópia imutável"] -->|"03_limpeza + 04_transformacao"| C
+    C["data/processed/bitcoinheist_train.parquet<br/>anos <= 2016"]
+    B -->|"03_limpeza + 04_transformacao"| D
+    D["data/processed/bitcoinheist_test.parquet<br/>anos > 2016 (2017–2018)"]
 ```
 
-| Camada | Diretório | Papel |
+| Camada | Diretório / Arquivo | Papel |
 |:---|:---|:---|
-| Bruta | `data/raw` | cópia imutável da origem |
-| Curada | `data/processed/<base curada>` | colunas selecionadas, tipadas e limpas |
-| Agregada | `data/processed/<agregados>` | um agregado por objetivo de negócio |
+| Bruta | `data/raw/BitcoinHeistData.csv` | Cópia imutável da origem |
+| Curada (Treino) | `data/processed/bitcoinheist_train.parquet` | Dados limpos e transformados até `2016` |
+| Curada (Teste) | `data/processed/bitcoinheist_test.parquet` | Dados limpos e transformados de `2017–2018` |
 
-## Materialização da camada bruta
+## Regras de limpeza (`03_limpeza_dados.ipynb`)
 
-<span style="color:red">**Explique como a origem é copiada para `data/raw`: em que
-granularidade, em que formato e por quê.**</span>
+| Regra aplicada | Motivo |
+|:---|:---|
+| Auditoria de nulos e infinitos (`isna`, `np.isinf`) | Garantir integridade numérica antes de padronizações e modelos |
+| Remoção de duplicados exatos (`drop_duplicates()`) | Evitar peso artificial de registros idênticos e duplicidade entre partições |
+| Validação de domínio (`year` em 2009–2018, `day` em 1–366) | Assegurar que a conversão para data calendário não falhe |
+| Remoção da coluna `address` (`drop(columns=["address"])`) | Evitar **vazamento de identidade** (o modelo não deve decorar carteiras, e sim aprender o comportamento de transação) |
 
-```
-data/raw/nome_do_arquivo_particao=valor.parquet
-```
+## Transformações e engenharia de atributos (`04_transformacao_dados.ipynb`)
 
-<span style="color:red">**Diga se a operação é idempotente e o que garante isso (manifesto,
-arquivo de controle, conferência de contagem contra a origem).**</span>
+1. **Construção da data real (`date`):** combinação de `year` e `day` em objeto `datetime64` para análises e cortes cronológicos.
+2. **Alvo binário (`is_ransomware`):** `1` quando `label != "white"`, `0` quando `label == "white"`.
+3. **Faixa ordinal (`income_faixa`):** conversão de `income` (satoshis) para BTC (`income / 1e8`) e discretização ordenada em `baixo < medio < alto < critico`.
+4. **Transformação logarítmica (`log1p`):** criação de `log_length`, `log_weight`, `log_count`, `log_looped`, `log_neighbors` e `log_income` para reduzir a assimetria à direita (*right skewness*).
+   - *Decisão sobre outliers:* valores extremos legítimos de resgate não são removidos, pois representam transações reais de alto valor; a atenuação é feita via `log1p`.
 
-!!! note "Decisão técnica (opcional)"
-    Use um bloco como este para registrar uma escolha de implementação não óbvia —
-    ordenação, compressão, particionamento, uso de memória — e o motivo dela.
+## Divisão treino e teste (Anti-vazamento)
 
-## Regras de limpeza
+Seguindo a **Regra de Ouro** do projeto, a divisão **não é aleatória**:
+- **Treino:** registros com `year <= 2016` (`bitcoinheist_train.parquet`).
+- **Teste:** registros com `year > 2016`, ou seja, `2017` e `2018` (`bitcoinheist_test.parquet`).
 
-<span style="color:red">**Indique onde as regras estão implementadas e se são aplicadas em
-uma única passada.**</span>
-
-| # | Regra | Motivo |
-|:-:|:---|:---|
-| 1 | &lt;o que a regra faz&gt; | &lt;por que ela é necessária&gt; |
-| 2 | &lt;o que a regra faz&gt; | &lt;por que ela é necessária&gt; |
-| 3 | &lt;o que a regra faz&gt; | &lt;por que ela é necessária&gt; |
-
-??? note "Regras que costumam aparecer aqui"
-    - seleção das colunas que sustentam os objetivos, para reduzir uma tabela larga a um
-      conjunto navegável;
-    - normalização de texto (`trim`, caixa, acentuação) — sem isso a mesma categoria vira
-      várias;
-    - conversão de sentinelas em `NULL`, com as exceções deliberadas declaradas;
-    - `coalesce` nas métricas, para que somas não virem nulo;
-    - renomeação de rótulos longos, para que gráficos e tabelas fiquem legíveis;
-    - derivação de colunas novas a partir das existentes.
-
-<span style="color:red">**Se houver dicionário de dados, diga onde ele fica e se registra a
-expressão que origina cada coluna curada — é o que mantém a rastreabilidade até o campo
-bruto.**</span>
-
-## Conferências
-
-Validações executadas antes de seguir para a análise:
-
-- **contagem de linhas** — &lt;o que é comparado com o quê&gt;;
-- **métricas** — &lt;quais somas precisam bater entre camadas&gt;;
-- **efeito da limpeza** — &lt;cardinalidade antes e depois nas dimensões afetadas&gt;;
-- **perfil de qualidade** — &lt;onde o relatório de nulos e cardinalidade é gravado&gt;;
-- **totais dos agregados** — &lt;cada agregado reproduz o total do seu recorte&gt;.
-
-## Agregados
-
-Um agregado por objetivo de negócio, no menor grão que aquele objetivo precisa.
-
-| Agregado | Objetivo | Grão |
-|:---|:-:|:---|
-| `nome_do_agregado` | &lt;n&gt; | &lt;dimensões que compõem o grão&gt; |
-| `nome_do_agregado` | &lt;n&gt; | &lt;dimensões que compõem o grão&gt; |
-
-A coluna **Objetivo** referencia a numeração dos [critérios de sucesso](criterios-sucesso.md).
-
-## Tratamento de outliers
-
-<span style="color:red">**Declare se os valores extremos são legítimos, se foram removidos
-ou mantidos, e o que é usado onde o extremo distorce a leitura (mediana, corte por quantil,
-escala logarítmica).**</span>
-
-## Reprodução
-
-```bash
-# comandos que refazem cada camada
-uv run invoke ingestao      # data/raw
-uv run invoke preparacao    # data/processed
-```
+Essa separação garante que os modelos sejam avaliados simulando previsão em períodos futuros, sem vazamento de transações da mesma campanha entre treino e teste.

@@ -1,8 +1,8 @@
-site_name: Nome do projeto
-site_description: Descrição do projeto
-site_url: http://url_do_repositorio
-repo_url: http://url_do_repositorio
-repo_name: nome-do-repositorio
+site_name: Rastreamento de Ransomware (BitcoinHeist)
+site_description: Análise e detecção de endereços de ransomware em Bitcoin usando CRISP-DM e Aprendizado de Máquina — Equipe Perai Perai
+site_url: https://github.com/equipe-perai-perai/ransomware-bitcoinheist
+repo_url: https://github.com/equipe-perai-perai/ransomware-bitcoinheist
+repo_name: equipe-perai-perai/ransomware-bitcoinheist
 
 nav:
   - Descrição do projeto: index.md

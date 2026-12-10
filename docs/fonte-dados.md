@@ -1,108 +1,59 @@
 # Fonte de dados
 
-Esta página descreve **de onde vêm os dados** do projeto: a origem, como ela está
-organizada, qual é o grão de cada registro e como a carga é reproduzida.
-
-!!! tip "Como preencher esta página"
-    Substitua os textos em destaque pelos do seu projeto. Preencha antes de começar a
-    análise — quem chega depois no repositório lê esta página primeiro.
-
-    Regras práticas:
-
-    - descreva a origem de forma que **outra pessoa consiga acessá-la** (sistema, caminho,
-      credencial necessária), sem expor segredos ou caminhos com dados pessoais;
-    - registre o **grão** em uma frase: "cada linha é um(a) …";
-    - anote **volumetria e período**, que são o que dimensiona todo o resto do projeto;
-    - liste as **métricas aditivas** separadamente das dimensões — são elas que podem ser
-      somadas com segurança;
-    - deixe a seção de reprodução com os comandos reais, testados.
+Esta página descreve **de onde vêm os dados** do projeto: a origem, a organização, o grão de cada registro e o dicionário resumido das variáveis.
 
 ## Origem
 
-<span style="color:red">**Descreva o sistema de origem, a área responsável e em que formato
-os dados são publicados.**</span>
+Os dados vêm do **BitcoinHeist Ransomware Address Dataset**, publicado no **UCI Machine Learning Repository (ID 526)** sob licença **CC BY 4.0**. O download é feito diretamente em formato ZIP contendo o CSV consolidado.
 
+```text
+https://archive.ics.uci.edu/dataset/526/bitcoinheistransomwareaddressdataset
+└── data/raw/BitcoinHeistData.csv (cópia local imutável)
 ```
-CAMINHO_DA_ORIGEM  (caminho de rede, URI do bucket ou string de conexão)
-```
-
-O caminho pode ser sobrescrito pela variável de ambiente `NOME_DA_VARIAVEL`.
-
-!!! warning "Dados sensíveis"
-    Não versione caminhos que contenham nome de usuário, token ou host interno
-    identificável. Prefira um placeholder aqui e o valor real em um `.env` fora do git.
 
 ### Extração vigente
 
-<span style="color:red">**Identifique a extração em uso (nome, data) e o que mudou em
-relação à anterior. Se colunas foram acrescentadas ou removidas, liste-as.**</span>
+A extração utilizada é o arquivo único `BitcoinHeistData.csv` (~225 MB / 235.882.597 bytes), detalhado integralmente em [`references/dicionario-dados.md`](../references/dicionario-dados.md).
 
 | Coluna | Conteúdo |
 |:---|:---|
-| `nome_da_coluna` | &lt;o que ela representa&gt; |
-| `nome_da_coluna` | &lt;o que ela representa&gt; |
+| `address` | Endereço da carteira Bitcoin analisada (identificador — removido antes da modelagem) |
+| `year` | Ano da janela observada (2009 a 2018) |
+| `day` | Dia do ano (1 a 365/366) |
+| `length` | Nº de rodadas de mistura (*mixing rounds*) na maior cadeia acíclica até o endereço |
+| `weight` | Soma da fração de moedas acumuladas por comportamento de fusão (*merge*) |
+| `count` | Quantidade de transações envolvidas no padrão de fusão (*merge*) |
+| `looped` | Quantidade de transações com comportamento cíclico (*split → paths → merge*) |
+| `neighbors` | Nº de transações vizinhas de entrada na janela de 24 horas |
+| `income` | Total de moedas recebidas pelo endereço na janela, em **satoshis** (`1 BTC = 10^8 satoshis`) |
+| `label` | Nome da família de ransomware (ex.: `CryptXXX`, `CryptoLocker`) ou `white` |
 
 ## Organização da origem
 
-<span style="color:red">**Explique o esquema de particionamento ou a estrutura de
-diretórios/tabelas da origem.**</span>
-
-```
-raiz_da_origem/
-├── particao_1=valor/
-│   ├── particao_2=valor/arquivo.parquet
-│   └── ...
-└── particao_1=valor/
-```
+O conjunto é disponibilizado como uma tabela única desnormalizada (CSV), sem particionamento em diretórios na origem.
 
 | Característica | Valor |
 |:---|---:|
-| Partições | &lt;n&gt; |
-| Arquivos | &lt;n&gt; |
-| Registros | &lt;n&gt; |
-| Colunas | &lt;n&gt; |
-| Volume na origem | &lt;n&gt; GB |
-| Período | &lt;aaaa a aaaa&gt; |
+| Partições na origem | 1 (arquivo único) |
+| Arquivos | 1 (`BitcoinHeistData.csv`) |
+| Registros esperados | 2.916.697 |
+| Colunas | 10 |
+| Volume em disco (CSV) | ~225 MB |
+| Período | 2009 a 2018 |
 
 ## Grão e conteúdo
 
-Cada linha é um(a) **&lt;grão do registro&gt;** (`coluna_identificadora`).
+Cada linha é um(a) **endereço Bitcoin observado em uma janela de 24 horas** (`address` + `year` + `day`).
 
-<span style="color:red">**Descreva as dimensões disponíveis e, se a tabela for
-desnormalizada, quantas dimensões estão embutidas nela.**</span>
+A tabela é **achatada**, combinando a dimensão de identificação (`address`), a dimensão temporal (`year`, `day`), o rótulo de classificação (`label`) e as métricas estruturais do grafo de transações.
 
-As métricas aditivas são:
+As métricas numéricas principais são:
 
 | Métrica | Descrição |
 |:---|:---|
-| `nome_da_metrica` | &lt;o que é contabilizado e em que unidade&gt; |
-| `nome_da_metrica` | &lt;o que é contabilizado e em que unidade&gt; |
-
-## Fluxo de dados no projeto
-
-```mermaid
-flowchart LR
-    A["Origem<br/>formato e volume"] --> B["data/raw<br/>o que é materializado"]
-    B --> C["data/processed/base curada<br/>colunas curadas"]
-    C --> D["data/processed/agregados<br/>um por objetivo"]
-    D --> E["notebooks<br/>figuras, tabelas e relatórios"]
-```
-
-<span style="color:red">**Indique o notebook e o módulo responsáveis pela carga, e se ela é
-idempotente (pode ser reexecutada sem duplicar dado).**</span>
-
-## Fontes complementares
-
-Dados que não vêm da origem principal, mas entram na análise.
-
-| Arquivo | Conteúdo |
-|:---|:---|
-| `data/raw/arquivo.csv` | &lt;o que contém e para que serve&gt; |
-
-## Reprodução
-
-```bash
-# comandos que refazem a carga do zero
-uv run invoke ingestao
-uv run invoke preparacao
-```
+| `income` | Volume recebido na janela de 24h, em **satoshis** |
+| `weight` | Fração acumulada de moedas via padrões de fusão (*merge*) |
+| `count` | Contagem de transações de fusão (*merge*) |
+| `length` | Comprimento da maior cadeia de mistura (*mixing*) |
+| `looped` | Contagem de transações em ciclo (*loop*) |
+| `neighbors` | Contagem de transações vizinhas de entrada |
