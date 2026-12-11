@@ -187,7 +187,32 @@ cython_debug/
 .ruff_cache/
 
 
-# Dados brutos e arquivos de lock locais
-data/raw/*.csv
-data/processed/*.parquet
+# Arquivos de lock locais (LibreOffice)
 .~lock.*#
+
+### Dados do projeto ###
+# Os dados não são versionados: a base bruta fica em data/raw/BitcoinHeistData.csv e todo o
+# resto (inclusive os .parquet de data/processed/) é regenerado pelos notebooks.
+# Mantém só os .gitkeep das pastas.
+/data/**
+!/data/**/
+!/data/**/.gitkeep
+
+### Saídas da análise exploratória (notebooks/01-analise-exploratoria.ipynb) ###
+# Figuras e tabelas são regeneradas ao executar o notebook; só os .gitkeep são versionados.
+docs/imagens/eda/*
+!docs/imagens/eda/.gitkeep
+docs/tabelas/eda/*
+!docs/tabelas/eda/.gitkeep
+
+### Saídas dos notebooks de modelagem, avaliação e implantação ###
+# Figuras, modelos treinados, métricas e relatórios (inclusive os HTML de reports/) são
+# regenerados ao executar os notebooks; só os .gitkeep são versionados.
+docs/imagens/modelagem/
+docs/imagens/avaliacao/
+docs/imagens/implantacao/
+/models/*
+!/models/.gitkeep
+/reports/**
+!/reports/**/
+!/reports/**/.gitkeep
