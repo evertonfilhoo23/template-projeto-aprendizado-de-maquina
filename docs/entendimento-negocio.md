@@ -78,7 +78,7 @@ Projeto acadêmico/didático executado em infraestrutura local utilizando exclus
 
 - Classificar endereços em `ransomware` vs. `white` (binário) e por família de ransomware (multiclasse).
 - Agrupar transações/endereços sem uso do rótulo (`label`) para identificar perfis comportamentais.
-- Gerar visão temporal da atividade das famílias entre 2009 e 2018 a partir de `year` e `day`.
+- Gerar visão temporal da atividade das famílias entre 2011 e 2018 a partir de `year` e `day`.
 
 #### Requisitos técnicos
 

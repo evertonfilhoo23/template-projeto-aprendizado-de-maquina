@@ -13,12 +13,12 @@ https://archive.ics.uci.edu/dataset/526/bitcoinheistransomwareaddressdataset
 
 ### Extração vigente
 
-A extração utilizada é o arquivo único `BitcoinHeistData.csv` (~225 MB / 235.882.597 bytes), detalhado integralmente em [`references/dicionario-dados.md`](../references/dicionario-dados.md).
+A extração utilizada é o arquivo único `BitcoinHeistData.csv` (~225 MB / 235.882.597 bytes), detalhado integralmente em `references/dicionario-dados.md`.
 
 | Coluna | Conteúdo |
 |:---|:---|
 | `address` | Endereço da carteira Bitcoin analisada (identificador — removido antes da modelagem) |
-| `year` | Ano da janela observada (2009 a 2018) |
+| `year` | Ano da janela observada (2011 a 2018) |
 | `day` | Dia do ano (1 a 365/366) |
 | `length` | Nº de rodadas de mistura (*mixing rounds*) na maior cadeia acíclica até o endereço |
 | `weight` | Soma da fração de moedas acumuladas por comportamento de fusão (*merge*) |
@@ -39,7 +39,7 @@ O conjunto é disponibilizado como uma tabela única desnormalizada (CSV), sem p
 | Registros esperados | 2.916.697 |
 | Colunas | 10 |
 | Volume em disco (CSV) | ~225 MB |
-| Período | 2009 a 2018 |
+| Período | 1º de janeiro de 2011 a 26 de novembro de 2018 |
 
 ## Grão e conteúdo
 

@@ -32,7 +32,7 @@ A tabela é **achatada**, reunindo dimensão de identidade, dimensão temporal, 
 |:---|:---|
 | 1. Detecção supervisionada de ransomware (`PR-AUC`, `Recall`, `F1-macro`) | **atendida** — há rótulos por família e `white`, além de `year`/`day` para divisão temporal |
 | 2. Agrupamento e detecção de anomalias sem rótulos | **atendida** — métricas numéricas contínuas/discretas permitem clusterização após `log1p` e padronização |
-| 3. Mapeamento temporal e perfil das famílias (2009–2018) | **atendida** — `year` + `day` cobrem 10 anos de transações |
+| 3. Mapeamento temporal e perfil das famílias (2011–2018) | **atendida** — `year` + `day` cobrem quase 8 anos de transações (2.885 dias com dado) |
 
 ## Qualidade dos dados
 

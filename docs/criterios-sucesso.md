@@ -8,7 +8,7 @@ O sucesso do projeto é dado pela completude dos objetivos de negócio definidos
 |:-:|:---|:---|:---|
 | 1 | Reconhecer endereços e famílias de ransomware pelo padrão de transações | Área de Compliance e Fraude | Notebook e relatório de modelagem supervisionada (`docs/modelagem.md`) |
 | 2 | Identificar perfis comportamentais e endereços atípicos sem depender de rótulos | Investigação Forense | Notebook de agrupamento e detecção de anomalias (`docs/modelagem.md`) |
-| 3 | Mapear a atividade temporal das famílias de ransomware (2009–2018) | Área de Compliance e Fraude | Análise exploratória temporal (`docs/analise-exploratoria.md`) |
+| 3 | Mapear a atividade temporal das famílias de ransomware (2011–2018) | Área de Compliance e Fraude | Análise exploratória temporal (`docs/analise-exploratoria.md`) |
 
 ---
 
@@ -47,7 +47,7 @@ O sucesso do projeto é dado pela completude dos objetivos de negócio definidos
     !!! warning "Ressalva conhecida"
         Como a classe `white` significa "não identificado como ransomware" (e não "garantidamente legítimo"), anomalias apontadas entre endereços `white` não podem ser confirmadas como verdadeiros ou falsos positivos sem investigação externa na blockchain.
 
-## 3. Mapear a atividade temporal das famílias de ransomware (2009–2018)
+## 3. Mapear a atividade temporal das famílias de ransomware (2011–2018)
 
 ???+ success "Linha do tempo e perfil das famílias"
     **Como** analista de Compliance e Fraude<br>
@@ -59,9 +59,9 @@ O sucesso do projeto é dado pela completude dos objetivos de negócio definidos
 
     - [ ] Conversão de `year` + `day` em data calendário (`date`) validada na análise exploratória.
     - [ ] Gráficos e estatísticas descritivas mostrando o período de atividade das principais famílias e a distribuição em escala logarítmica das variáveis numéricas.
-    - [ ] Dicionário de dados completo e documentado em [`references/dicionario-dados.md`](../references/dicionario-dados.md).
+    - [ ] Dicionário de dados completo e documentado em `references/dicionario-dados.md`.
 
-    **Entrega:** Notebook de exploração em `notebooks/01_entendimento_dados.ipynb` e relatório em [`docs/analise-exploratoria.md`](analise-exploratoria.md).
+    **Entrega:** Notebook de exploração em `notebooks/01-analise-exploratoria.ipynb` e relatório em [`docs/analise-exploratoria.md`](analise-exploratoria.md).
 
 ---
 
@@ -69,10 +69,21 @@ O sucesso do projeto é dado pela completude dos objetivos de negócio definidos
 
 | Objetivo | Critérios de aceite | Concluídos | Observação |
 |:---|:-:|:-:|---|
-| 1. Detecção supervisionada de ransomware | 3 | 0 | Aguardando etapas 3 e 4 do CRISP-DM |
-| 2. Agrupamento e detecção de anomalias | 3 | 0 | Aguardando etapas 3 e 4 do CRISP-DM |
-| 3. Mapeamento temporal e perfil das famílias | 3 | 1 | Dicionário de dados concluído em `references/dicionario-dados.md` |
-| **Total** | **9** | **1** | |
+| 1. Detecção supervisionada de ransomware | 3 | 3 | `notebooks/04-1`; divisão temporal, vários algoritmos com peso de classe, PR-AUC e recall |
+| 2. Agrupamento e detecção de anomalias | 3 | 3 | `notebooks/04-3` e `04-4`; rótulo fora do `fit`, `log1p` + escala, validação *a posteriori* |
+| 3. Mapeamento temporal e perfil das famílias | 3 | 3 | `notebooks/01`; `date` validada, gráficos em escala log, dicionário completo |
+| **Total** | **9** | **9** | |
+
+!!! warning "Os nove critérios são de método, não de desempenho"
+    Todos os critérios acima cobram **como** o trabalho é feito (divisão temporal, rótulo fora
+    do treino, métricas adequadas ao desbalanceamento) — e nenhum deles cobra um **patamar de
+    resultado**. Isso significa que os nove podem ser atendidos com um modelo que não serve para
+    usar.
+
+    Foi o que aconteceu. Os critérios de desempenho que faltavam foram declarados na fase 5, em
+    `notebooks/05-avaliacao.ipynb`, e o confronto está em [Avaliação dos resultados](avaliacao.md).
+    A lição fica registrada aqui, onde ela nasceu: critério de aceite sem número de desempenho
+    não protege o projeto de entregar algo inútil.
 
 ## Pendências de dados
 
@@ -82,4 +93,4 @@ O sucesso do projeto é dado pela completude dos objetivos de negócio definidos
 | 2 | Proporção real não amostrada da rede Bitcoin (base limita `white` a 1K/dia vs. ~800K reais) | Calibração de probabilidades para eventual uso em produção |
 
 !!! info "Fonte"
-    Critérios definidos pela **Equipe Perai Perai** com base no documento de temas da disciplina ([`01-Temas-DevSecOps.pdf`](../../unifor-aprendizado-maquina-especializacao-seguranca-cibernetica-devops/Material%20de%20apoio/01-Temas-DevSecOps.pdf), Tema 08) e no checklist CRISP-DM (`03-Checlist-CRISP-DM.pdf`).
+    Critérios definidos pela **Equipe Perai Perai** com base no documento de temas da disciplina (`01-Temas-DevSecOps.pdf`, Tema 08, no material de apoio da disciplina — fora deste repositório) e no checklist CRISP-DM (`03-Checlist-CRISP-DM.pdf`).

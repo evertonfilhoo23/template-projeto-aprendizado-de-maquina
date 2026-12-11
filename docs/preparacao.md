@@ -25,7 +25,7 @@ flowchart TD
 |:---|:---|
 | Auditoria de nulos e infinitos (`isna`, `np.isinf`) | Garantir integridade numérica antes de padronizações e modelos |
 | Remoção de duplicados exatos (`drop_duplicates()`) | Evitar peso artificial de registros idênticos e duplicidade entre partições |
-| Validação de domínio (`year` em 2009–2018, `day` em 1–366) | Assegurar que a conversão para data calendário não falhe |
+| Validação de domínio (`year` em 2011–2018, `day` em 1–366) | Assegurar que a conversão para data calendário não falhe |
 | Remoção da coluna `address` (`drop(columns=["address"])`) | Evitar **vazamento de identidade** (o modelo não deve decorar carteiras, e sim aprender o comportamento de transação) |
 
 ## Transformações e engenharia de atributos (`04_transformacao_dados.ipynb`)

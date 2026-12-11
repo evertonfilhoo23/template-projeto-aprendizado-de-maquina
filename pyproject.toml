@@ -19,6 +19,9 @@ dependencies = [
     "category-encoders>=2.11.1",
     "umap-learn>=0.5.12",
     "xgboost>=3.4.1",
+    "rapidfuzz>=3.14.7",
+    "lightgbm>=4.7.0",
+    "catboost>=1.2.10",
 ]
 
 [dependency-groups]
@@ -45,6 +48,9 @@ default-groups = ["dev", "docs"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# Cópias temporárias que o `invoke executar` cria, e os notebooks já executados que ele guarda:
+# são saída, não código do projeto.
+extend-exclude = ["notebooks/_*.ipynb", "notebooks/executados"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W", "UP"]

@@ -8,7 +8,7 @@ Este projeto aplica a metodologia **CRISP-DM** (etapas de Entendimento de Negóc
 
 ## Dados do projeto
 
-O conjunto de dados principal é o **BitcoinHeist Ransomware Address Dataset** (UCI Machine Learning Repository, ID 526), armazenado em `data/raw/BitcoinHeistData.csv` (~225 MB), contendo **2.916.697 registros** (grão: endereço Bitcoin × janela de 24 horas) e **10 colunas**, cobrindo o período de **janeiro de 2009 a dezembro de 2018** (licença CC BY 4.0). O dicionário completo das variáveis está documentado em [`references/dicionario-dados.md`](../references/dicionario-dados.md).
+O conjunto de dados principal é o **BitcoinHeist Ransomware Address Dataset** (UCI Machine Learning Repository, ID 526), armazenado em `data/raw/BitcoinHeistData.csv` (~225 MB), contendo **2.916.697 registros** (grão: endereço Bitcoin × janela de 24 horas) e **10 colunas**, cobrindo o período de **1º de janeiro de 2011 a 26 de novembro de 2018** (licença CC BY 4.0). O dicionário completo das variáveis está documentado em `references/dicionario-dados.md`.
 
 ### Levantamento inicial
 
@@ -31,7 +31,7 @@ O conjunto de dados principal é o **BitcoinHeist Ransomware Address Dataset** (
 !!! quote ""
     1. Reconhecer endereços Bitcoin associados a ransomware pelo padrão de transações (`length`, `weight`, `count`, `looped`, `neighbors`, `income`), superando o desbalanceamento extremo da classe `white`.
     2. Agrupar e comparar famílias de ransomware sem depender exclusivamente de rótulos prévios, além de detectar endereços atípicos entre os registros não rotulados (`white`).
-    3. Mapear a janela temporal de atividade de cada família de ransomware entre 2009 e 2018 para apoiar investigações forenses e auditorias de compliance.
+    3. Mapear a janela temporal de atividade de cada família de ransomware entre 2011 e 2018 para apoiar investigações forenses e auditorias de compliance.
 
 ## Sobre o projeto
 

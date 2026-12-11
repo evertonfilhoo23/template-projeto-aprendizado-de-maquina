@@ -191,3 +191,24 @@ cython_debug/
 data/raw/*.csv
 data/processed/*.parquet
 .~lock.*#
+
+# Notebooks executados e cópias temporárias do `invoke executar` (saída, não código)
+notebooks/executados/*.ipynb
+notebooks/_executar_*.ipynb
+notebooks/_tmp_*.ipynb
+
+# Dados e modelos não são versionados: tudo aqui é reproduzível por um script de `src/data/`
+# ou por um notebook. Só os `.gitkeep` entram, para as pastas existirem no clone.
+data/*
+!data/.gitkeep
+!data/raw/
+data/raw/*
+!data/raw/.gitkeep
+!data/processed/
+data/processed/*
+!data/processed/.gitkeep
+!data/external/
+data/external/*
+!data/external/.gitkeep
+models/*
+!models/.gitkeep
