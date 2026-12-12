@@ -8,13 +8,13 @@ Este projeto aplica a metodologia **CRISP-DM** (etapas de Entendimento de Negóc
 
 ## Dados do projeto
 
-O conjunto de dados principal é o **BitcoinHeist Ransomware Address Dataset** (UCI Machine Learning Repository, ID 526), armazenado em `data/raw/BitcoinHeistData.csv` (~225 MB), contendo **2.916.697 registros** (grão: endereço Bitcoin × janela de 24 horas) e **10 colunas**, cobrindo o período de **janeiro de 2009 a dezembro de 2018** (licença CC BY 4.0). O dicionário completo das variáveis está documentado em [`references/dicionario-dados.md`](../references/dicionario-dados.md).
+O conjunto de dados principal é o **BitcoinHeist Ransomware Address Dataset** (UCI Machine Learning Repository, ID 526), armazenado em `data/raw/BitcoinHeistData.csv` (~225 MB), contendo **2.916.697 registros** (grão: endereço Bitcoin × janela de 24 horas) e **10 colunas**, (a fonte descreve o período de 2009 a 2018, mas os registros vão de **janeiro de 2011 a novembro de 2018**) (licença CC BY 4.0). O dicionário completo das variáveis está documentado em `references/dicionario-dados.md`.
 
 ### Levantamento inicial
 
 !!! info "Tipo do projeto"
     - [x] Análise exploratória
-    - [ ] Modelo preditivo
+    - [x] Modelo preditivo (regressão complementar do valor recebido)
     - [x] Modelo de classificação
     - [x] Modelo de agrupamento
     - [x] Detecção de anomalias
@@ -40,6 +40,7 @@ O conjunto de dados principal é o **BitcoinHeist Ransomware Address Dataset** (
 | Data       | Versão | Descrição                               | Autor              |
 | :--------- | :----- | :-------------------------------------- | :----------------- |
 | 10/12/2026 | 1.0    | Versão inicial — Entendimento de Negócio | Equipe Perai Perai |
+| 12/12/2026 | 2.0    | Preparação, modelagem, avaliação e implementação documentadas com a sequência de notebooks da disciplina | Equipe Perai Perai |
 
 ### Dados do solicitante
 

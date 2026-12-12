@@ -1,105 +1,285 @@
 # Modelagem dos dados
 
-Esta página descreve **o desenho do experimento de modelagem**: qual problema o modelo
+Esta página descreve **o desenho do experimento de modelagem**: qual problema cada modelo
 resolve, sobre que unidade de análise ele opera, quais variáveis entram, qual técnica foi
-escolhida e como o resultado é avaliado.
+escolhida, como o resultado é avaliado e o que ele mostrou.
 
-!!! tip "Como preencher esta página"
-    Nem todo objetivo exige modelo — objetivos descritivos são resolvidos na
-    [análise exploratória](analise-exploratoria.md). Declare logo no início **quais**
-    objetivos exigem modelagem e por quê.
+Dos três objetivos dos [critérios de sucesso](criterios-sucesso.md), dois exigem modelo. O
+objetivo 3 (atividade das famílias no tempo) é descritivo e foi resolvido na
+[análise exploratória](analise-exploratoria.md).
 
-    Regras práticas:
+| Tarefa | Objetivo | Notebook | Módulos |
+|:---|:-:|:---|:---|
+| Classificação: o endereço é ransomware? | 1 | `notebooks/04-1-modelagem-classificacao.ipynb` | `src/model/base.py`, `src/model/classificacao.py` |
+| Regressão: quanto o endereço recebeu? | complementar | `notebooks/04-2-modelagem-regressao.ipynb` | `src/model/regressao.py` |
+| Agrupamento: que perfis existem? | 2 | `notebooks/04-3-modelagem-clusterizacao.ipynb` | `src/model/agrupamento.py` |
+| Anomalias: que endereços são atípicos? | 2 | `notebooks/04-4-modelagem-deteccao-anomalia.ipynb` | `src/model/anomalia.py` |
 
-    - a **unidade de análise** vem da pergunta de negócio, não do formato da tabela; se a
-      pergunta é sobre o cliente, um registro por transação faria os clientes recorrentes
-      dominarem o resultado;
-    - amarre cada variável ao **critério de aceite** que a pediu, e marque as que você
-      acrescentou por conta própria;
-    - justifique a **técnica** pelo tipo de dado (categórico, contínuo, misto, textual,
-      temporal) — não pela familiaridade com a biblioteca;
-    - toda métrica de avaliação vem com a **direção de leitura** (maior é melhor / menor é
-      melhor) e com a ressalva de quando ela engana;
-    - liste as **saídas** com caminho: modelo serializado, tabelas de resultado e figuras.
+Todos os notebooks têm um **modo rápido** (`RAPIDO = True`), que roda em poucos minutos para
+conferir as células. Os resultados desta página vêm da **execução completa** (`RAPIDO = False`).
 
 ## Problema
 
-<span style="color:red">**Enuncie o problema em uma frase, no vocabulário do negócio, e
-indique a que objetivo dos [critérios de sucesso](criterios-sucesso.md) ele corresponde.**</span>
+**Classificação (objetivo 1):** dado o comportamento de um endereço Bitcoin num dia, estimar a
+probabilidade de ele ser ransomware, para ordenar uma fila de investigação de Compliance.
 
-<span style="color:red">**Aponte o notebook e o módulo onde a modelagem está
-implementada.**</span>
+**Agrupamento e anomalias (objetivo 2):** sem usar o rótulo, descobrir perfis de comportamento
+e endereços atípicos que possam ser ransomware não catalogado. O rótulo só volta no fim, para
+validar.
+
+**Regressão (complementar):** prever o valor recebido no dia (`income_btc`, em BTC) a partir das
+outras medidas. Não é objetivo do negócio; completa a estrutura da disciplina e mede quanto as
+medidas de transação explicam o valor.
 
 ## Unidade de análise
 
-Um registro por **&lt;unidade de análise&gt;** (`arquivo_de_entrada`).
+Um registro por **endereço Bitcoin em um dia** (`data/processed/bitcoinheist_preparado.parquet`).
 
-<span style="color:red">**Justifique a escolha: por que esta unidade e não outra, e o que
-daria errado com a alternativa.**</span>
+É o grão da própria base e o da pergunta de Compliance: o analista quer saber se o endereço,
+naquele dia, recebeu um resgate. Agregar por endereço misturaria dias antes e depois do ataque
+(o mesmo problema que gerou os rótulos suspeitos de CryptoLocker) e daria aos `white`, sorteados
+a cada dia, um histórico que eles não têm.
 
 ## Variáveis
 
 | Critério pede | Variável usada | Observação |
 |:---|:---|:---|
-| &lt;dimensão pedida no critério&gt; | `nome_da_coluna` | &lt;o que ela representa&gt; |
-| &lt;dimensão pedida no critério&gt; | `nome_da_coluna` | &lt;o que ela representa&gt; |
-| — | `nome_da_coluna` | &lt;variável acrescentada e o que ela captura&gt; |
+| padrão de transações | `length` | rodadas de mistura de moedas (0 a 144) |
+| padrão de transações | `weight` | fusão de moedas, em fração |
+| padrão de transações | `count` | fusão de moedas, em transações |
+| padrão de transações | `looped` | ciclos de divisão e junção |
+| padrão de transações | `neighbors` | transações que pagam o endereço |
+| padrão de transações | `income_btc` | valor recebido no dia, em BTC (`income` / 10⁸) |
+| — | `tipo_endereco` | acrescentada: formato do endereço (P2PKH ou P2SH), em *one-hot* |
+| alvo (classificação) | `ransomware` | 1 = ransomware, 0 = `white` |
+| validação (agrupamento) | `familia_grupo` | só para conferir os grupos; nunca entra como atributo |
 
-<span style="color:red">**Descreva as variáveis derivadas, se houver, e o que elas separam
-que as variáveis originais não separavam.**</span>
+Ficam de fora `address` (o modelo decoraria carteiras), `fonte_rotulo` (vazamento), `mes`,
+`dia_semana` e `dias_endereco` (artefatos da amostragem dos `white`).
 
 ### Pré-processamento
 
-<span style="color:red">**Registre cada transformação e o motivo.**</span>
+Feito no notebook [`03-preparacao`](preparacao.md) e aprendido **só no treino**:
 
-??? note "Transformações que costumam entrar aqui"
-    - agrupamento de categorias raras em `Outros`, para que o modelo não gaste capacidade
-      descrevendo ruído;
-    - decisão sobre ausência: virar categoria própria, ser imputada ou excluir a linha;
-    - transformação de escala em contagens com cauda longa (`log1p`, padronização);
-    - codificação de categóricas, coerente com a técnica escolhida;
-    - balanceamento, quando a classe de interesse é rara.
+- `log1p` seguido de `MinMaxScaler` em `count`, `looped`, `neighbors`, `weight` e `income_btc`,
+  que têm cauda muito longa;
+- `MinMaxScaler` em `length`, que já é limitada (0 a 144);
+- `OneHotEncoder` em `tipo_endereco`, com `handle_unknown="ignore"`.
 
-## Técnica
+O desbalanceamento **não** é corrigido na base. Na modelagem:
 
-<span style="color:red">**Explique por que esta técnica se aplica ao tipo de dado do
-problema.**</span>
+- os classificadores usam `class_weight="balanced"` ou peso por registro
+  (`ClassificadorBalanceado`, para AdaBoost, XGBoost, LightGBM e CatBoost);
+- o ajuste usa todos os ransomware do treino e 5% dos `white`
+  (`subamostrar_maioria`): são 2,2 milhões de linhas, e 15 modelos com busca em grade não
+  caberiam na máquina. A validação e o teste mantêm a **proporção real**.
+
+## Desenho do experimento
 
 ```mermaid
 flowchart LR
-    A["entrada<br/>variáveis"] --> B["etapa 1<br/>transformação"]
-    B --> C["etapa 2<br/>modelo"]
-    C --> D["etapa 3<br/>caracterização do resultado"]
+    A["treino 2011–2016<br/>2.215.592 registros"] --> B["amostra de ajuste<br/>todos os ransomware + 5% dos white"]
+    A --> C["amostra de validação<br/>10% de cada ano, proporção real"]
+    B --> D["janela crescente<br/>ajusta nos anos anteriores"]
+    C --> D
+    D --> E["valida em 2014, 2015 e 2016<br/>escolhe hiperparâmetros e vencedor"]
+    E --> F["reajuste no treino inteiro"]
+    F --> G["teste: 2017 inteiro<br/>uma única vez"]
 ```
 
-<span style="color:red">**Detalhe cada etapa do pipeline e onde ela é ajustada — em amostra
-ou na base completa.**</span>
+A validação é em **janela crescente no tempo** (`divisoes_validacao`, em `src/model/base.py`):
+para cada ano de validação, o modelo é ajustado só nos anos **anteriores**. Cada ano tem
+famílias diferentes (CryptoWall em 2014–2015, Locky e Cerber em 2016), então a validação mede o
+que o teste vai cobrar: reconhecer ransomware num período novo.
+
+!!! warning "Por que não a validação aleatória"
+    No 04-1, a mesma árvore de decisão tem PR-AUC de **0,080** com *k-fold* aleatório e de
+    **0,036** com a janela crescente. A divisão aleatória promete mais que o dobro do que
+    entrega, porque mistura dias da mesma campanha entre ajuste e validação.
+
+## Técnica e resultados
+
+### Classificação (04-1)
+
+**Técnica.** Quinze classificadores, cada um com uma grade pequena de hiperparâmetros, escolhidos
+pela PR-AUC média nas três rodadas da janela crescente (`GridSearchCV` com `cv=rodadas`):
+
+- **lineares:** regressão logística, Perceptron e LDA;
+- **outros:** QDA, Naive Bayes (`ComplementNB`), KNN e SVM (RBF, treinado em até 8.000 registros);
+- **árvores:** árvore de decisão, floresta aleatória e Extra Trees;
+- ***boosting*:** AdaBoost, XGBoost, LightGBM e CatBoost;
+- **rede neural:** MLP.
+
+A referência é o `DummyClassifier`, que responde sempre `white`: acurácia de 0,991, recall 0 e
+PR-AUC igual à fração de ransomware (0,009).
+
+| Modelo | PR-AUC na validação (média ± desvio) |
+|:---|:-:|
+| **KNN** (k = 45) | **0,053 ± 0,028** |
+| Extra Trees | 0,050 ± 0,027 |
+| MLP | 0,049 ± 0,027 |
+| floresta aleatória | 0,049 ± 0,027 |
+| CatBoost | 0,049 ± 0,026 |
+| XGBoost, LightGBM, AdaBoost, árvore | 0,046 a 0,048 |
+| SVM | 0,038 |
+| LDA, regressão logística, QDA, Perceptron, Naive Bayes | 0,025 a 0,032 |
+
+Os nove primeiros ficam dentro de um desvio uns dos outros: é um **empate técnico**. Os modelos
+lineares ficam atrás, o que indica que as classes não se separam por fronteiras retas.
+
+**Resultado no teste (2017, 368.485 registros, 3.486 de ransomware):**
+
+| Métrica | KNN | Acaso / referência |
+|:---|:-:|:-:|
+| PR-AUC | **0,025** | 0,009 |
+| recall (ransomware), corte padrão | 0,341 | 0 |
+| precisão (ransomware), corte padrão | 0,026 | — |
+| acurácia balanceada | 0,611 | 0,500 |
+| acurácia (só para comparar) | 0,875 | 0,991 |
+
+- **Por endereço:** recall de 0,340 nos endereços novos (3.423 registros) e de 0,413 nos já
+  vistos no treino (63). O modelo não depende de reconhecer endereços repetidos.
+- **Por família:** recall de 0,342 no Cerber (3.180 registros) e de 0,75 no Locky (40). Nas
+  famílias inéditas, que são poucas, o recall foi de 0,107 no WannaCry (28 registros) e de 0,857
+  no XLockerv5.0 (7).
+- **Importância por permutação:** `income_btc` é de longe o atributo mais usado, seguido de
+  `weight`, `neighbors` e `tipo_endereco`. `count`, `length` e `looped` quase não mudam a
+  PR-AUC.
+
+![Comparação dos classificadores](imagens/modelagem/classificacao/comparacao_modelos.png)
+
+![Curva precisão-recall no teste](imagens/modelagem/classificacao/curva_pr.png)
+
+### Regressão (04-2)
+
+**Técnica.** Alvo: `income_btc` em BTC, da base tratada; atributos: os outros sete (sem o
+`income_btc` escalonado). Dois *baselines* (média e mediana do treino) e dezessete regressores:
+
+- **lineares:** linear, polinomial de grau 2, Ridge, Lasso, Elastic Net, Poisson, bayesiana e
+  quantílica;
+- **outros:** SVR, KNN, árvore, floresta, HistGB, XGBoost, LightGBM, MLP e processo gaussiano.
+
+Quase todos aprendem o alvo em `log1p` (`TransformedTargetRegressor`). O ajuste usa 5% do treino,
+a mesma janela crescente e 50.000 registros de 2017 no teste. O critério é o **MAE**, em BTC.
+
+| | MAE (BTC) | RMSE | R² |
+|:---|:-:|:-:|:-:|
+| regressão quantílica (vencedora), teste | **17,17** | 342,7 | 0,014 |
+| mediana do treino, teste | 17,40 | 345,6 | −0,002 |
+
+O vencedor reduz o MAE da mediana em só **1,3%**, e o R² fica perto de zero. As medidas de
+transação quase não explicam o valor recebido. Metade dos registros tem erro de até 1,99 BTC. Os
+atributos que mais pesam são `neighbors`, `length` e `weight`.
+
+### Agrupamento (04-3)
+
+**Técnica.** Agrupamento pelas 6 medidas de comportamento. O `tipo_endereco` fica de fora: com
+ele, os grupos repetem o tipo de endereço (ARI 0,153) em vez do comportamento.
+
+- **Escolha de k:** K-means de k = 2 a 12, por inércia, silhueta, Davies-Bouldin e
+  Calinski-Harabasz, numa amostra de 100 mil registros. A maior silhueta é em **k = 3 (0,724)**.
+- **Disputa entre 12 algoritmos** numa amostra de 4.000 registros: K-means, hierárquico, DBSCAN,
+  HDBSCAN, mistura gaussiana, BIRCH, K-Medoids, Fuzzy C-Means, SOM, OPTICS, Mean Shift e
+  Spectral.
+  - Os parâmetros de cada um saem pela silhueta, e a estabilidade em 10 subamostras de 80%.
+  - Só pela forma, vence o DBSCAN, mas ele deixa 13,4% dos registros como ruído. Com os limites
+    de negócio (até 5% de ruído e o maior grupo com até 90%), vence o HDBSCAN.
+  - O notebook segue com o **K-means**, que tem `predict` barato, escala para a base inteira e
+    tem silhueta próxima (0,734 contra 0,780 do HDBSCAN).
+
+**Resultado.** Os grupos aprendidos até 2016 **generalizam**: silhueta de 0,720 no treino e de
+0,789 no teste (2017). Mas eles **não reproduzem as famílias**: o ARI com `familia_grupo` e com
+ransomware × `white` fica em 0,000.
+
+| Grupo | Treino | Perfil (medianas) | % ransomware (treino · teste) |
+|:---|:-:|:---|:-:|
+| G0 | 74,8% | 1 transação, sem ciclos, 2,52 BTC, `length` 4 | 1,58 · 1,05 |
+| G1 | 15,0% | 1.450 transações, sem ciclos, 1,88 BTC, `length` 144 | 2,14 · 0,71 |
+| G2 | 10,2% | 2.158 transações, 1.894 ciclos, 1,90 BTC, `length` 144 | 0,88 · 0,33 |
+
+Os grupos separam **como** o endereço movimenta moedas (pagamento simples, mistura profunda,
+mistura com ciclos), e o ransomware se espalha pelos três na mesma proporção dos `white`. O
+DBSCAN marcou como ruído registros sem nenhum ransomware, com valor mediano de 76,6 BTC: o que
+foge do padrão são valores altos, e não os resgates.
+
+![Grupos × famílias](imagens/modelagem/agrupamento/grupos_x_familias.png)
+
+### Detecção de anomalias (04-4)
+
+**Técnica.** Detectores ajustados **só com `white`** (2% dos `white` do treino), avaliados pela
+PR-AUC contra o rótulo de ransomware, na mesma janela crescente:
+
+- **detectores:** Isolation Forest, LOF, One-Class SVM (`Nystroem` + `SGDOneClassSVM`),
+  Elliptic Envelope (após PCA) e Autoencoder;
+- **regras estatísticas:** Z-Score e IQR.
+
+O limiar de alarme é o percentil 99 do score nos `white` do treino.
+
+| Detector | AP na validação | ROC-AUC na validação |
+|:---|:-:|:-:|
+| **LOF** (100 vizinhos) | **0,028** | 0,517 |
+| Isolation Forest | 0,026 | 0,433 |
+| Autoencoder | 0,026 | 0,407 |
+| One-Class SVM | 0,024 | 0,459 |
+
+**Resultado no teste:** AP de 0,007 e ROC-AUC de **0,338**. As duas ficam **abaixo do acaso**
+(0,009 e 0,5) e abaixo do *baseline* de uma coluna só (`length`: 0,009 e 0,485). O limiar põe
+1,2% dos `white` em alarme, como previsto, mas só 0,3% dos ransomware.
+
+O ransomware é **mais "normal"** que os `white`: resgates têm valores e transações típicos (1 a 10
+BTC, uma transação), e os endereços mais estranhos são `white` de comportamento extremo. O
+Z-Score já mostrava isso: marca 1,18% dos `white` e só 0,14% dos ransomware. A detecção de
+anomalias, nesta base, não encontra ransomware.
+
+![Comparação dos detectores](imagens/modelagem/anomalias/comparacao_detectores.png)
 
 ## Avaliação do modelo
 
-| Métrica | Leitura |
-|:---|:---|
-| &lt;métrica&gt; | &lt;maior ou menor é melhor, e o que ela mede&gt; |
-| &lt;métrica&gt; | &lt;maior ou menor é melhor, e o que ela mede&gt; |
+| Métrica | Leitura | Tarefa |
+|:---|:---|:---|
+| PR-AUC (*average precision*) | maior é melhor; mede a fila inteira, sem escolher limiar; o acaso é a fração de ransomware | classificação, anomalias |
+| recall da classe ransomware | maior é melhor; fração dos ransomware achados | classificação, anomalias |
+| precisão da classe ransomware | maior é melhor; fração dos alarmes que é ransomware | classificação |
+| ROC-AUC | maior é melhor; 0,5 é o acaso | anomalias |
+| MAE, RMSE, MedAE, R² | erros menores são melhores; R² maior é melhor (0 = a média) | regressão |
+| silhueta, Calinski-Harabasz | maior é melhor | agrupamento |
+| Davies-Bouldin | menor é melhor | agrupamento |
+| ARI, AMI | concordância com o rótulo: 0 = acaso, 1 = idênticos | agrupamento (validação) |
 
-<span style="color:red">**Descreva o desenho do experimento: divisão treino/teste, validação
-cruzada, faixa de hiperparâmetros testada e critério de escolha do modelo final.**</span>
-
-!!! warning "Ressalva de métrica"
-    Use um bloco como este para registrar quando uma métrica engana no seu contexto — por
-    exemplo, acurácia com classes desbalanceadas, ou índices de separação em espaços
-    derivados de variáveis categóricas. Diga qual é o critério de desempate.
+!!! warning "Ressalvas de métrica"
+    - **Acurácia** engana com 1% de positivos: responder sempre `white` dá 0,991. Ela só aparece
+      para comparar.
+    - **PR-AUC** depende da fração de positivos: só é comparável entre conjuntos com a mesma
+      proporção. Por isso validação e teste mantêm a proporção real.
+    - **Precisão e alarmes por dia** valem para a base, que tem 1.000 `white` por dia, e não
+      para a rede real.
+    - **Silhueta** premia algoritmos que jogam os pontos difíceis no ruído. Por isso há os
+      limites de ruído e de tamanho do maior grupo, com a silhueta como desempate.
 
 ## Interpretação do resultado
 
-<span style="color:red">**Explique como o resultado é traduzido para o negócio: importância
-de variáveis, caracterização de grupos, regras extraídas. Se houver nomeação automática de
-grupos ou classes, descreva o critério.**</span>
+- **O valor recebido é o principal sinal:** o classificador depende sobretudo do `income_btc`, e
+  a análise exploratória já mostrava que os resgates se concentram entre 1 e 10 BTC.
+- **O sinal é fraco:** o melhor classificador ordena os endereços cerca de 2,7 vezes melhor que o
+  acaso no teste (PR-AUC de 0,025 contra 0,009). Isso não basta para uma fila de investigação
+  sem muitos alarmes falsos (veja a [avaliação](avaliacao.md)).
+- **Perfis existem, mas não são de ransomware:** os três grupos descrevem formas de movimentar
+  moedas, comuns a `white` e ransomware.
+- **Ransomware não é anomalia nessas medidas:** ele se parece com o pagamento típico, e não com
+  o extremo.
+
+Os nomes dos grupos (`G0 · 2,52 BTC · 1 tx`) seguem uma regra explícita: o número do grupo, a
+mediana do valor recebido e a mediana de transações.
 
 ## Saídas
 
 | Arquivo | Conteúdo |
 |:---|:---|
-| `data/processed/nome.parquet` | &lt;o que contém&gt; |
-| `models/nome.joblib` | &lt;modelo serializado, para que serve&gt; |
-| `reports/figures/nome/*.png` | &lt;quais figuras&gt; |
+| `models/classificacao_ransomware.joblib` | KNN vencedor e lista de atributos; usado pelos notebooks 05 e 06 |
+| `models/metricas_classificacao.json` | validação de todos os modelos, notas no teste, recall por família e por endereço |
+| `models/regressao_income.joblib`, `metricas_regressao.json` | regressão quantílica e métricas |
+| `models/agrupamento_enderecos.joblib`, `metricas_agrupamento.json` | `Pipeline` com seleção das colunas e K-means (k = 3); nomes e perfis dos grupos |
+| `models/anomalia_enderecos.joblib`, `metricas_anomalia.json` | LOF, limiar e métricas |
+| `docs/imagens/modelagem/<tarefa>/*.png` | figuras de cada notebook |
+
+Os arquivos de `models/` e as figuras não são versionados: executar os notebooks os recria.

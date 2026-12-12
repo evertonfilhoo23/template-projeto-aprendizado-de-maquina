@@ -13,7 +13,7 @@ https://archive.ics.uci.edu/dataset/526/bitcoinheistransomwareaddressdataset
 
 ### Extração vigente
 
-A extração utilizada é o arquivo único `BitcoinHeistData.csv` (~225 MB / 235.882.597 bytes), detalhado integralmente em [`references/dicionario-dados.md`](../references/dicionario-dados.md).
+A extração utilizada é o arquivo único `BitcoinHeistData.csv` (~225 MB / 235.882.597 bytes), detalhado integralmente em `references/dicionario-dados.md`.
 
 | Coluna | Conteúdo |
 |:---|:---|

@@ -22,11 +22,11 @@ O sucesso do projeto é dado pela completude dos objetivos de negócio definidos
 
     **Critérios de aceite:**
 
-    - [ ] Divisão treino/teste realizada estritamente por ordem temporal (`year`/`date`), sem embaralhamento aleatório e sem a coluna `address`.
-    - [ ] Comparação de pelo menos 3 algoritmos supervisionados (ex.: Regressão Logística, Random Forest, XGBoost) com tratamento de desbalanceamento.
-    - [ ] Avaliação reportada obrigatoriamente com **PR-AUC** e **Recall** da classe positiva (e **F1-macro** para famílias), não apenas acurácia.
+    - [x] Divisão treino/teste realizada estritamente por ordem temporal (`year`/`date`), sem embaralhamento aleatório e sem a coluna `address`.
+    - [x] Comparação de pelo menos 3 algoritmos supervisionados (ex.: Regressão Logística, Random Forest, XGBoost) com tratamento de desbalanceamento.
+    - [ ] Avaliação reportada obrigatoriamente com **PR-AUC** e **Recall** da classe positiva (e **F1-macro** para famílias), não apenas acurácia. *(Parcial: PR-AUC e recall reportados; a classificação por família não foi feita, veja a [avaliação](avaliacao.md).)*
 
-    **Entrega:** Notebook de modelagem em `notebooks/` e síntese comparativa em [`docs/modelagem.md`](modelagem.md) e [`docs/avaliacao.md`](avaliacao.md).
+    **Entrega:** notebooks `04-1-modelagem-classificacao.ipynb` e `05-avaliacao.ipynb`, e síntese comparativa em [`docs/modelagem.md`](modelagem.md) e [`docs/avaliacao.md`](avaliacao.md).
 
 ## 2. Identificar perfis comportamentais e endereços atípicos sem depender de rótulos
 
@@ -38,11 +38,11 @@ O sucesso do projeto é dado pela completude dos objetivos de negócio definidos
 
     **Critérios de aceite:**
 
-    - [ ] Remoção total de `label` antes do treinamento de K-Means, GMM, Hierárquica, PCA e Isolation Forest / LOF.
-    - [ ] Aplicação de `log1p` e padronização em `income` e `weight` antes de algoritmos baseados em distância.
-    - [ ] Validação *a posteriori* dos clusters/anomalias comparando com os rótulos conhecidos.
+    - [x] Remoção total de `label` antes do treinamento de K-Means, GMM, Hierárquica, PCA e Isolation Forest / LOF.
+    - [x] Aplicação de `log1p` e padronização em `income` e `weight` antes de algoritmos baseados em distância.
+    - [x] Validação *a posteriori* dos clusters/anomalias comparando com os rótulos conhecidos.
 
-    **Entrega:** Notebook de modelagem não supervisionada em `notebooks/` e análise registrada em [`docs/modelagem.md`](modelagem.md).
+    **Entrega:** notebooks `04-3-modelagem-clusterizacao.ipynb` e `04-4-modelagem-deteccao-anomalia.ipynb` e análise registrada em [`docs/modelagem.md`](modelagem.md).
 
     !!! warning "Ressalva conhecida"
         Como a classe `white` significa "não identificado como ransomware" (e não "garantidamente legítimo"), anomalias apontadas entre endereços `white` não podem ser confirmadas como verdadeiros ou falsos positivos sem investigação externa na blockchain.
@@ -57,11 +57,11 @@ O sucesso do projeto é dado pela completude dos objetivos de negócio definidos
 
     **Critérios de aceite:**
 
-    - [ ] Conversão de `year` + `day` em data calendário (`date`) validada na análise exploratória.
-    - [ ] Gráficos e estatísticas descritivas mostrando o período de atividade das principais famílias e a distribuição em escala logarítmica das variáveis numéricas.
-    - [ ] Dicionário de dados completo e documentado em [`references/dicionario-dados.md`](../references/dicionario-dados.md).
+    - [x] Conversão de `year` + `day` em data calendário (`date`) validada na análise exploratória.
+    - [x] Gráficos e estatísticas descritivas mostrando o período de atividade das principais famílias e a distribuição em escala logarítmica das variáveis numéricas.
+    - [x] Dicionário de dados completo e documentado em `references/dicionario-dados.md`.
 
-    **Entrega:** Notebook de exploração em `notebooks/01_entendimento_dados.ipynb` e relatório em [`docs/analise-exploratoria.md`](analise-exploratoria.md).
+    **Entrega:** notebooks `00-dicionario-dados.ipynb` e `01-analise-exploratoria.ipynb` e relatório em [`docs/analise-exploratoria.md`](analise-exploratoria.md).
 
 ---
 
@@ -69,10 +69,10 @@ O sucesso do projeto é dado pela completude dos objetivos de negócio definidos
 
 | Objetivo | Critérios de aceite | Concluídos | Observação |
 |:---|:-:|:-:|---|
-| 1. Detecção supervisionada de ransomware | 3 | 0 | Aguardando etapas 3 e 4 do CRISP-DM |
-| 2. Agrupamento e detecção de anomalias | 3 | 0 | Aguardando etapas 3 e 4 do CRISP-DM |
-| 3. Mapeamento temporal e perfil das famílias | 3 | 1 | Dicionário de dados concluído em `references/dicionario-dados.md` |
-| **Total** | **9** | **1** | |
+| 1. Detecção supervisionada de ransomware | 3 | 2 + 1 parcial | Falta a classificação por família (F1-macro); desempenho abaixo das metas do notebook 05 |
+| 2. Agrupamento e detecção de anomalias | 3 | 3 | Os grupos não reproduzem as famílias e os detectores não encontram ransomware: resultado negativo, mas validado |
+| 3. Mapeamento temporal e perfil das famílias | 3 | 3 | Período real da base: janeiro de 2011 a novembro de 2018 |
+| **Total** | **9** | **8 + 1 parcial** | Detalhes em [Avaliação dos resultados](avaliacao.md) |
 
 ## Pendências de dados
 

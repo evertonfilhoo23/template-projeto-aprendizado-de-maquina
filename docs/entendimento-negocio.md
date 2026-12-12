@@ -12,28 +12,29 @@
 
 ???+ abstract "Fase 3: Entendimento dos dados"
     - [x] Carregar conjunto de dados bruto (`data/raw/BitcoinHeistData.csv`)
-    - [x] Produzir dicionário de dados (`references/dicionario-dados.md`)
-    - [ ] Produzir relatório de qualidade dos dados
-    - [ ] Realizar análise exploratória (EDA)
-    - [ ] Produzir relatório do entendimento dos dados
+    - [x] Produzir dicionário de dados (`references/dicionario-dados.md`, notebook `00-dicionario-dados`)
+    - [x] Produzir relatório de qualidade dos dados ([Entendimento dos dados](entendimento-dados.md))
+    - [x] Realizar análise exploratória (EDA) (notebook `01-analise-exploratoria`)
+    - [x] Produzir relatório do entendimento dos dados ([Análise exploratória](analise-exploratoria.md))
 
 ???+ abstract "Fase 4: Preparação dos dados"
-    - [ ] Gerar script/notebook de limpeza e transformação (`date`, `log1p`, divisão temporal)
-    - [ ] Gerar conjunto de dados processado (`data/processed/`)
-    - [ ] Produzir relatório de preparação dos dados
+    - [x] Gerar notebook de limpeza e transformação (`02-ajustes-dados`, `03-preparacao`: `data`, `log1p`, divisão temporal)
+    - [x] Gerar conjunto de dados processado (`data/processed/bitcoinheist_preparado.parquet`)
+    - [x] Produzir relatório de preparação dos dados ([Preparação dos dados](preparacao.md))
 
 ???+ abstract "Fase 5: Modelagem"
-    - [ ] Gerar desenho do experimento da modelagem (supervisionado e não supervisionado)
-    - [ ] Gerar script/notebook da modelagem
-    - [ ] Produzir relatório com os resultados
+    - [x] Gerar desenho do experimento da modelagem (supervisionado e não supervisionado)
+    - [x] Gerar notebooks da modelagem (`04-1` a `04-4`)
+    - [x] Produzir relatório com os resultados ([Modelagem dos dados](modelagem.md))
 
 ???+ abstract "Fase 6: Avaliação"
-    - [ ] Produzir relatório da avaliação dos resultados (PR-AUC, Recall, validação de clusters)
-    - [ ] Produzir relatório das próximas etapas
+    - [x] Produzir relatório da avaliação dos resultados (notebook `05-avaliacao`, [Avaliação](avaliacao.md))
+    - [x] Produzir relatório das próximas etapas (decisão: iterar)
 
 ???+ abstract "Fase 7: Implementação"
-    - [ ] Desenvolver demonstração/aplicação ou plano de implantação
-    - [ ] Produzir relatório final contendo todas as fases anteriores
+    - [x] Desenvolver demonstração e plano de implantação (notebook `06-implantacao`, [Implementação](implementacao.md))
+    - [x] Produzir relatório final contendo todas as fases anteriores (este site)
+    - [ ] Preparar a apresentação de fechamento (`docs/apresentacoes/`)
 
 ## Avaliar a situação
 

@@ -2,28 +2,54 @@
 
 Projeto da disciplina de **Aprendizado de Máquina** (Especialização em Segurança Cibernética com foco em DevOps — UNIFOR), desenvolvido pela **Equipe Perai Perai** sobre o **Tema 08 — Ransomware e rastreamento de criptoativos**.
 
-O projeto aplica a metodologia **CRISP-DM** sobre dados reais de transações Bitcoin (**BitcoinHeist Ransomware Address Dataset**, UCI ID 526) para detectar endereços ligados a ransomware, identificar perfis semelhantes entre famílias e mapear seus períodos históricos de atividade (2009–2018).
+O projeto aplica a metodologia **CRISP-DM** sobre dados reais de transações Bitcoin (**BitcoinHeist Ransomware Address Dataset**, UCI ID 526) para detectar endereços ligados a ransomware, identificar perfis semelhantes entre famílias e mapear seus períodos históricos de atividade (2011–2018).
 
 ## Objetivos e resultados-chave
 
-- **Detectar endereços e famílias de ransomware (Supervisionado)**
-  - Dividir os dados respeitando estritamente o eixo temporal (`year` <= 2016 para treino; > 2016 para teste), sem embaralhamento aleatório e sem a coluna `address`.
-  - Comparar modelos supervisionados com tratamento de desbalanceamento extremo usando **PR-AUC**, **Recall** da classe positiva e **F1-macro**.
-- **Agrupar famílias e identificar anomalias sem rótulos (Não Supervisionado)**
-  - Remover `label` antes da modelagem, aplicar `log1p` e padronização, e executar K-Means, GMM, PCA e Isolation Forest/LOF, validando os grupos *a posteriori*.
-- **Mapear a atividade temporal e o perfil das famílias (EDA)**
-  - Construir a data calendário real (`year` + `day`), analisar distribuições em escala logarítmica e documentar limitações metodológicas (`white` limitado a 1K/dia e rótulo ruidoso).
+- **Detectar endereços de ransomware (supervisionado)**
+  - Divisão estritamente temporal: treino de 2011 a 2016, teste em 2017 e monitoramento em
+    2018, sem embaralhar e sem a coluna `address`.
+  - 15 classificadores comparados com validação em janela crescente por ano, avaliados por
+    **PR-AUC** e **recall** da classe ransomware.
+  - Resultado: o melhor (KNN) ordena os endereços cerca de 2,7 vezes melhor que o acaso no teste
+    (PR-AUC de 0,025 contra 0,009), abaixo das metas de negócio. Decisão: **iterar**.
+- **Agrupar endereços e detectar anomalias sem rótulos (não supervisionado)**
+  - Rótulos fora do ajuste, `log1p` + escalonamento, 12 algoritmos de agrupamento e 7
+    detectores de anomalia, validados depois com os rótulos.
+  - Resultado: três perfis de movimentação de moedas, que não reproduzem as famílias; o
+    ransomware não aparece como anomalia nessas medidas.
+- **Mapear a atividade temporal das famílias (análise exploratória)**
+  - Data real (`year` + `day`), período de atividade de cada família, distribuições em escala
+    log e limitações da base (`white` limitado a 1.000 por dia, rótulo ruidoso).
+
+Detalhes na documentação: [Modelagem](docs/modelagem.md) e [Avaliação](docs/avaliacao.md).
 
 ## Conteúdo
 
-- `data/raw/BitcoinHeistData.csv` — Base bruta imutável (2.916.697 registros × 10 colunas).
-- `references/dicionario-dados.md` — Dicionário completo das 10 variáveis originais, derivadas e limitações.
-- `notebooks/01_estatistica_descritiva.ipynb` — Resumo numérico, comparação `white` vs. `ransomware` e frequências de `label` e `year`.
-- `notebooks/02_visualizacao_dados.ipynb` — Distribuições em `log1p`, heatmap mensal das famílias e boxplots comparativos.
-- `notebooks/03_limpeza_dados.ipynb` — Auditoria de nulos, infinitos, duplicados, domínio (`year`, `day`) e remoção de `address`.
-- `notebooks/04_transformacao_dados.ipynb` — Engenharia de atributos (`date`, `is_ransomware`, `income_faixa`), `log1p` e exportação da divisão temporal para `data/processed/`.
-- `notebooks/05_analise_exploratoria.ipynb` — Correlação de Spearman, perfil comportamental das famílias e análise das faixas de valor sobre o conjunto de treino.
-- `docs/` — Documentação viva do projeto publicada com MkDocs Material.
+- `data/raw/BitcoinHeistData.csv`: base bruta imutável (2.916.697 registros × 10 colunas).
+- `references/dicionario-dados.md`: dicionário das variáveis originais e derivadas.
+- `notebooks/`: a sequência do CRISP-DM, para executar em ordem:
+  - `00-dicionario-dados.ipynb`: descrição de cada coluna e escalas ordinais;
+  - `01-analise-exploratoria.ipynb`: análise exploratória em oito etapas;
+  - `02-ajustes-dados.ipynb`: correções da base e variáveis derivadas (base tratada);
+  - `03-preparacao.ipynb`: papel das colunas, divisão no tempo e escalonamento (base preparada);
+  - `04-1-modelagem-classificacao.ipynb`: classificação ransomware × `white`;
+  - `04-2-modelagem-regressao.ipynb`: regressão do valor recebido (`income_btc`);
+  - `04-3-modelagem-clusterizacao.ipynb`: agrupamento dos endereços;
+  - `04-4-modelagem-deteccao-anomalia.ipynb`: detecção de anomalias;
+  - `05-avaliacao.ipynb`: critérios de sucesso, incerteza e política de alarme;
+  - `06-implantacao.ipynb`: o classificador como serviço, aplicado a 2018;
+  - `arquivo/`: a sequência anterior de notebooks, só para consulta.
+- `src/`: regras de dados (`data/`), peças da modelagem (`model/`) e o serviço de implantação
+  (`deployment/`), com testes em `tests/`.
+- `docs/`: documentação do projeto publicada com MkDocs Material.
+
+Os notebooks de modelagem têm um modo rápido (`RAPIDO = True`), que roda em poucos minutos para
+conferir as células. Os resultados da documentação vêm da execução completa (`RAPIDO = False`).
+
+As pastas `data/processed/`, `models/` e as figuras de `docs/imagens/` e `docs/tabelas/` não
+são versionadas: executar os notebooks de `00` a `06`, em ordem, recria tudo. Execute-os antes
+de subir a documentação, para que as figuras apareçam.
 
 ## Utilização
 
@@ -38,6 +64,9 @@ uv run invoke --list
 
 # Abrir o JupyterLab para executar os notebooks
 uv run invoke lab
+
+# Rodar os testes
+uv run invoke test
 
 # Subir a documentação MkDocs localmente
 uv run invoke docs
