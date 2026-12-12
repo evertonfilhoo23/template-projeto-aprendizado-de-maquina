@@ -43,6 +43,24 @@ uv run python -m src.deployment.classificador entrada.csv saida.csv --modelos mo
 O serviço lê três artefatos de `models/`: o pré-processador (notebook 03), o modelo (04-1) e a
 política de alarme (05). Sem a política, usa o limiar padrão de 0,5.
 
+### Interface web (Streamlit)
+
+Para quem não usa a linha de comando, o mesmo serviço tem uma interface em
+`src/deployment/app.py`:
+
+```bash
+uv run invoke app
+```
+
+| Aba | O que faz |
+|:---|:---|
+| Um endereço | formulário com as medidas de um endereço num dia; mostra a P(ransomware), o alarme e os avisos (formato desconhecido, valores fora do treino) |
+| Um lote | classifica um CSV enviado, uma amostra de 2018 da base ou um exemplo pequeno; mostra e permite baixar a fila de revisão |
+| Monitoramento | avisos do lote, PSI de cada variável contra o treino e a distribuição de P(ransomware) |
+| O modelo | modelo, limiar, notas no teste e o confronto com os critérios do notebook 05 |
+
+O app é testado em `tests/test_app.py` (as quatro abas, o formulário e um lote de 2018).
+
 ### O protótipo em 2018
 
 O notebook 06 simula o uso com o ano de **2018** (monitoramento), que nenhuma etapa usou, em

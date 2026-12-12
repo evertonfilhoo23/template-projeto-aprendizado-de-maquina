@@ -35,7 +35,7 @@ Detalhes na documentação: [Modelagem](docs/modelagem.md) e [Avaliação](docs/
   - `01-analise-exploratoria.ipynb`: análise exploratória em oito etapas;
   - `02-ajustes-dados.ipynb`: correções da base e variáveis derivadas (base tratada);
   - `03-preparacao.ipynb`: papel das colunas, divisão no tempo e escalonamento (base preparada);
-  - `04-1-modelagem-classificacao.ipynb`: classificação ransomware × `white`;
+  - `04-1-modelagem-classificacao.ipynb`: classificação ransomware × `white` e por família;
   - `04-2-modelagem-regressao.ipynb`: regressão do valor recebido (`income_btc`);
   - `04-3-modelagem-clusterizacao.ipynb`: agrupamento dos endereços;
   - `04-4-modelagem-deteccao-anomalia.ipynb`: detecção de anomalias;
@@ -58,6 +58,23 @@ de subir a documentação, para que as figuras apareçam.
 
 Este projeto utiliza o [`uv`](https://docs.astral.sh/uv/) para gerenciar a versão do Python (`.python-version`) e todas as dependências (`pyproject.toml` e `uv.lock`).
 
+### Dados
+
+A base não é versionada. Baixe o ZIP do
+[BitcoinHeist Ransomware Address Dataset](https://archive.ics.uci.edu/dataset/526/bitcoinheistransomwareaddressdataset)
+(UCI, licença CC BY 4.0) e extraia o `BitcoinHeistData.csv` em `data/raw/`.
+
+### Reproduzir os resultados
+
+1. `uv sync`, para instalar as dependências;
+2. execute os notebooks em ordem: `00`, `01`, `02`, `03`, `04-1` a `04-4`, `05` e `06`. Nos de
+   modelagem, use `RAPIDO = False` para a execução completa (a do `04-1` leva cerca de 12
+   minutos; a sequência inteira, cerca de 35);
+3. com os modelos gravados em `models/`, a interface web (`uv run invoke app`) e a documentação
+   (`uv run invoke docs`) ficam completas.
+
+### Comandos
+
 ```bash
 # Criar o ambiente virtual e instalar todas as dependências
 uv sync
@@ -68,6 +85,9 @@ uv run invoke --list
 # Abrir o JupyterLab para executar os notebooks
 uv run invoke lab
 
+# Abrir a interface web do classificador (depois de rodar os notebooks)
+uv run invoke app
+
 # Rodar os testes
 uv run invoke test
 
@@ -77,9 +97,10 @@ uv run invoke docs
 
 ## Desenvolvedores
 
-- **Equipe Perai Perai** — Especialização em Segurança Cibernética e DevOps (UNIFOR)
-  Hitalo Arruda
-  Matheus Saraiva
-  Francisco Everton
-  Luiz Eduardo
-  Ygor Rodrigues
+**Equipe Perai Perai**, Especialização em Segurança Cibernética e DevOps (UNIFOR):
+
+- **Hitalo Arruda**: ajustes de dados e preparação
+- **Matheus Saraiva**: dicionário de dados e análise exploratória
+- **Francisco Everton**: modelagem
+- **Luiz Eduardo**: avaliação
+- **Ygor Rodrigues**: implantação
