@@ -34,10 +34,19 @@ def br_cientifico(valor, casas: int = 2) -> str:
 
 
 def _rotulo_eixo(valor, _posicao) -> str:
-    """Rótulo de eixo: inteiro sem decimais, demais com até 2 casas, sem zeros à direita."""
+    """Rótulo de eixo: inteiro sem decimais; os demais com as casas que o valor precisa.
+
+    As marcas de eixo são números "redondos" (0,25; 0,002; 0,0125): usa de 2 a 8 casas, a menor
+    quantidade que representa o valor, sem zeros à direita. Assim marcas pequenas e próximas não
+    viram rótulos repetidos ("0", "0", "0,01", "0,01").
+    """
     if abs(valor - round(valor)) < 1e-9:
         return br(round(valor), 0)
-    texto = br(valor, 2).rstrip("0")
+    casas = next(
+        (c for c in range(2, 9) if abs(valor - round(valor, c)) <= 1e-9 * max(1.0, abs(valor))),
+        8,
+    )
+    texto = br(valor, casas).rstrip("0")
     return texto.rstrip(",")
 
 

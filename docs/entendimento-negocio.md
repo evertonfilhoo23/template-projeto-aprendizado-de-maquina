@@ -34,7 +34,7 @@
 ???+ abstract "Fase 7: Implementação"
     - [x] Desenvolver demonstração e plano de implantação (notebook `06-implantacao`, [Implementação](implementacao.md))
     - [x] Produzir relatório final contendo todas as fases anteriores (este site)
-    - [ ] Preparar a apresentação de fechamento (`docs/apresentacoes/`)
+    - [x] Preparar a apresentação de fechamento (`docs/apresentacoes/apresentacao-final.pptx`)
 
 ## Avaliar a situação
 

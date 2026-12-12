@@ -28,7 +28,7 @@ consulta.
     - [x] Gerar o desenho do experimento da modelagem
     - [x] Gerar os notebooks da modelagem (`04-1` a `04-4`, executados no modo completo)
     - [x] Produzir o relatório com os resultados ([Modelagem dos dados](modelagem.md))
-    - [ ] Classificação por família (F1-macro), com divisão por endereço
+    - [x] Classificação por família (F1-macro), com divisão por endereço (04-1, seção 8)
 
 ???+ abstract "Fase 6: Avaliação"
     - [x] Produzir o relatório da avaliação dos resultados ([Avaliação dos resultados](avaliacao.md))
@@ -39,13 +39,11 @@ consulta.
     - [x] Desenvolver o serviço de implantação (`src/deployment/classificador.py`, notebook `06-implantacao`)
     - [x] Produzir o plano de monitoramento e manutenção dos modelos
     - [x] Produzir o relatório final contendo todas as fases anteriores (este site)
-    - [ ] Preparar a apresentação de fechamento
+    - [x] Preparar a apresentação de fechamento (`docs/apresentacoes/apresentacao-final.pptx`)
 
 ## Pendências
 
 | Pendência | Onde |
 |:---|:---|
-| Classificação por família (critério de aceite 1, parcial) | [Avaliação](avaliacao.md#criterios-nao-atendidos) |
 | Novos atributos do grafo de transações, para melhorar a detecção | [Avaliação](avaliacao.md#proximas-etapas) |
-| Formatação dos eixos de figuras com valores pequenos | [Avaliação](avaliacao.md#revisao-do-processo) |
-| Apresentação de fechamento | `docs/apresentacoes/` |
+| Recalibrar o limiar com dados recentes e a proporção real de `white` | [Avaliação](avaliacao.md#proximas-etapas) |

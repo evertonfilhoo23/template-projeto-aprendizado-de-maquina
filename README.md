@@ -13,6 +13,8 @@ O projeto aplica a metodologia **CRISP-DM** sobre dados reais de transações Bi
     **PR-AUC** e **recall** da classe ransomware.
   - Resultado: o melhor (KNN) ordena os endereços cerca de 2,7 vezes melhor que o acaso no teste
     (PR-AUC de 0,025 contra 0,009), abaixo das metas de negócio. Decisão: **iterar**.
+  - Por família (dado que é ransomware), com divisão por endereço: F1-macro de 0,455 contra
+    0,054 do classificador trivial.
 - **Agrupar endereços e detectar anomalias sem rótulos (não supervisionado)**
   - Rótulos fora do ajuste, `log1p` + escalonamento, 12 algoritmos de agrupamento e 7
     detectores de anomalia, validados depois com os rótulos.
@@ -42,7 +44,8 @@ Detalhes na documentação: [Modelagem](docs/modelagem.md) e [Avaliação](docs/
   - `arquivo/`: a sequência anterior de notebooks, só para consulta.
 - `src/`: regras de dados (`data/`), peças da modelagem (`model/`) e o serviço de implantação
   (`deployment/`), com testes em `tests/`.
-- `docs/`: documentação do projeto publicada com MkDocs Material.
+- `docs/`: documentação do projeto publicada com MkDocs Material; a apresentação de fechamento
+  está em `docs/apresentacoes/apresentacao-final.pptx`.
 
 Os notebooks de modelagem têm um modo rápido (`RAPIDO = True`), que roda em poucos minutos para
 conferir as células. Os resultados da documentação vêm da execução completa (`RAPIDO = False`).
@@ -75,3 +78,8 @@ uv run invoke docs
 ## Desenvolvedores
 
 - **Equipe Perai Perai** — Especialização em Segurança Cibernética e DevOps (UNIFOR)
+  Hitalo Arruda
+  Matheus Saraiva
+  Francisco Everton
+  Luiz Eduardo
+  Ygor Rodrigues

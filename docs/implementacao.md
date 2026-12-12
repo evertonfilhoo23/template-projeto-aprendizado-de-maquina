@@ -100,7 +100,7 @@ Eles regravam o pré-processador, o modelo e a política em `models/`, que o ser
 |:---|:---|
 | Relatório final | este site (`uv run invoke docs`), com todas as fases do CRISP-DM; o plugin `print-site` gera a versão para impressão em uma página |
 | Notebooks executados | `notebooks/00` a `notebooks/06`, salvos com as saídas da execução completa |
-| Apresentação | `docs/apresentacoes/` (a preparar) |
+| Apresentação | `docs/apresentacoes/apresentacao-final.pptx` (13 slides, com notas do apresentador) |
 
 ## Revisão do projeto
 

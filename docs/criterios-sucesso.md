@@ -24,7 +24,7 @@ O sucesso do projeto é dado pela completude dos objetivos de negócio definidos
 
     - [x] Divisão treino/teste realizada estritamente por ordem temporal (`year`/`date`), sem embaralhamento aleatório e sem a coluna `address`.
     - [x] Comparação de pelo menos 3 algoritmos supervisionados (ex.: Regressão Logística, Random Forest, XGBoost) com tratamento de desbalanceamento.
-    - [ ] Avaliação reportada obrigatoriamente com **PR-AUC** e **Recall** da classe positiva (e **F1-macro** para famílias), não apenas acurácia. *(Parcial: PR-AUC e recall reportados; a classificação por família não foi feita, veja a [avaliação](avaliacao.md).)*
+    - [x] Avaliação reportada obrigatoriamente com **PR-AUC** e **Recall** da classe positiva (e **F1-macro** para famílias), não apenas acurácia.
 
     **Entrega:** notebooks `04-1-modelagem-classificacao.ipynb` e `05-avaliacao.ipynb`, e síntese comparativa em [`docs/modelagem.md`](modelagem.md) e [`docs/avaliacao.md`](avaliacao.md).
 
@@ -69,10 +69,10 @@ O sucesso do projeto é dado pela completude dos objetivos de negócio definidos
 
 | Objetivo | Critérios de aceite | Concluídos | Observação |
 |:---|:-:|:-:|---|
-| 1. Detecção supervisionada de ransomware | 3 | 2 + 1 parcial | Falta a classificação por família (F1-macro); desempenho abaixo das metas do notebook 05 |
+| 1. Detecção supervisionada de ransomware | 3 | 3 | Família com divisão por endereço (F1-macro 0,455); o binário fica abaixo das metas de desempenho do notebook 05 |
 | 2. Agrupamento e detecção de anomalias | 3 | 3 | Os grupos não reproduzem as famílias e os detectores não encontram ransomware: resultado negativo, mas validado |
 | 3. Mapeamento temporal e perfil das famílias | 3 | 3 | Período real da base: janeiro de 2011 a novembro de 2018 |
-| **Total** | **9** | **8 + 1 parcial** | Detalhes em [Avaliação dos resultados](avaliacao.md) |
+| **Total** | **9** | **9** | Detalhes em [Avaliação dos resultados](avaliacao.md) |
 
 ## Pendências de dados
 
@@ -82,4 +82,4 @@ O sucesso do projeto é dado pela completude dos objetivos de negócio definidos
 | 2 | Proporção real não amostrada da rede Bitcoin (base limita `white` a 1K/dia vs. ~800K reais) | Calibração de probabilidades para eventual uso em produção |
 
 !!! info "Fonte"
-    Critérios definidos pela **Equipe Perai Perai** com base no documento de temas da disciplina ([`01-Temas-DevSecOps.pdf`](../../unifor-aprendizado-maquina-especializacao-seguranca-cibernetica-devops/Material%20de%20apoio/01-Temas-DevSecOps.pdf), Tema 08) e no checklist CRISP-DM (`03-Checlist-CRISP-DM.pdf`).
+    Critérios definidos pela **Equipe Perai Perai** com base no documento de temas da disciplina (`01-Temas-DevSecOps.pdf`, Tema 08, no material de apoio da disciplina) e no checklist CRISP-DM (`03-Checlist-CRISP-DM.pdf`).

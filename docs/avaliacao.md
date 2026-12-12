@@ -21,7 +21,7 @@ A avaliação do classificador está no notebook
 |:-:|:---|:---|:---|
 | 1 | divisão estritamente temporal, sem embaralhar e sem `address` | atendido | [preparação](preparacao.md): treino 2011–2016, teste 2017 |
 | 1 | pelo menos 3 algoritmos supervisionados, com tratamento de desbalanceamento | atendido | 04-1: 15 classificadores, com peso por classe e subamostragem dos `white` |
-| 1 | avaliação por PR-AUC e recall da classe positiva, e F1-macro para famílias | **parcial** | 04-1 e 05: PR-AUC e recall reportados; a classificação por família não foi feita |
+| 1 | avaliação por PR-AUC e recall da classe positiva, e F1-macro para famílias | atendido | 04-1 (seções 5 e 8) e 05: PR-AUC e recall no binário; F1-macro de 0,455 por família |
 | 2 | remoção de `label` antes do agrupamento, PCA e detectores de anomalia | atendido | 04-3 e 04-4: só as medidas de comportamento entram |
 | 2 | `log1p` e escalonamento em `income` e `weight` antes dos métodos de distância | atendido | 03: `log1p` + `MinMaxScaler`, aprendidos no treino |
 | 2 | validação dos grupos e das anomalias com os rótulos conhecidos | atendido | 04-3: ARI e AMI com a família; 04-4: PR-AUC e ROC-AUC contra o ransomware |
@@ -29,7 +29,7 @@ A avaliação do classificador está no notebook
 | 3 | período de atividade das famílias e distribuições em escala log | atendido | 01: vida das famílias, histogramas em log |
 | 3 | dicionário de dados documentado | atendido | `references/dicionario-dados.md` e notebook 00 |
 
-**8 de 9 critérios atendidos e 1 parcial.** O projeto cumpriu o que prometeu como **processo**:
+**Os 9 critérios de aceite foram atendidos.** O projeto cumpriu o que prometeu como **processo**:
 divisão sem vazamento, comparação ampla de modelos, métricas adequadas, validação dos métodos
 não supervisionados e o mapa temporal das famílias.
 
@@ -46,10 +46,15 @@ discutir com a área de Compliance.
 | 4 | recall com o limiar da política | ≥ 0,50 | 0,341 | não atendido |
 | 5 | `white` em alarme | ≤ 5% | 12,0% | não atendido |
 | 6 | PR-AUC só com endereços novos | ≥ 2 × acaso (0,019) | 0,025 | atendido |
+| 7 | F1-macro por família (divisão por endereço) | ≥ 2 × o trivial (0,108) | 0,455 | atendido |
 
-**3 de 6 metas atendidas.** O modelo ordena os endereços melhor que o acaso (cerca de 2,7
+**4 de 7 metas atendidas.** O modelo ordena os endereços melhor que o acaso (cerca de 2,7
 vezes), inclusive os que nunca apareceram no treino. Mas ainda não ordena bem o bastante para
 uma fila de investigação: para achar um terço dos ransomware, 12% dos `white` iriam para revisão.
+
+Já a pergunta **por família** (dado que é ransomware, qual família?) tem sinal forte: F1-macro de
+0,455 contra 0,054 do trivial, com recall acima de 0,8 no Cerber, no Locky e no CryptXXX. A
+ressalva é que cada família viveu numa época, e parte desse sinal pode ser a época.
 
 ![Bootstrap das métricas](imagens/avaliacao/bootstrap_metricas.png)
 
@@ -63,14 +68,11 @@ uma fila de investigação: para achar um terço dos ransomware, 12% dos `white`
 
 | Critério | Causa | Natureza |
 |:---|:---|:---|
-| F1-macro para famílias | Na divisão temporal, CryptoWall, CryptoLocker e CryptXXX não têm nenhum registro em 2017, e o teste é 91% Cerber: não há como avaliar as famílias | restrição do dado |
 | PR-AUC ≥ 5 × acaso | As seis medidas de transação separam pouco as classes: a que mais separa, o valor recebido, tem P(ransomware > `white`) = 0,433, perto de 0,5 (nenhuma separação), e os 15 modelos empatam perto de 0,05 na validação | restrição do dado |
 | recall ≥ 0,50 com até 5% de alarmes | Consequência do anterior: com sinal fraco, achar mais ransomware custa muito mais alarme falso | restrição do dado |
 
 O que destravaria cada um:
 
-- **Famílias:** uma divisão por endereço (estratificada pela família) só para essa tarefa,
-  registrada à parte e sem misturar com a avaliação temporal. Depende só da equipe.
 - **Desempenho:** atributos que a base não tem, como o grafo de transações ao redor do endereço
   (de quem recebe, para quem envia) ou o histórico do endereço antes do dia. Depende de dados
   externos da blockchain.
@@ -83,7 +85,7 @@ O que destravaria cada um:
   - a comparação lado a lado com a validação aleatória, que mostrou o otimismo dela (0,080
     contra 0,036 de PR-AUC);
   - os notebooks com modo rápido, que permitem conferir tudo em minutos;
-  - as regras de dados em `src/`, com testes automatizados (83 testes).
+  - as regras de dados em `src/`, com testes automatizados (84 testes).
 - **O que atrasou:**
   - os notebooks de modelagem, avaliação e implantação vieram de um template feito para outra
     base (alertas de IDS) e precisaram ser reescritos;
@@ -91,9 +93,10 @@ O que destravaria cada um:
     professor foi adotada como oficial e a outra foi para `notebooks/arquivo/`;
   - a base de 2,9 milhões de linhas exigiu amostras de ajuste para caber na memória.
 - **O que foi esquecido:**
-  - a classificação por família (critério 1 parcial);
-  - as figuras com eixos de valores pequenos saem com rótulos arredondados demais (por exemplo,
-    a importância por permutação do 04-1). É preciso corrigir a formatação dos eixos;
+  - a classificação por família ficou de fora da primeira rodada e foi feita na segunda (04-1,
+    seção 8), com divisão por endereço;
+  - as figuras com eixos de valores pequenos saíam com rótulos repetidos; a formatação foi
+    corrigida em `src/formatacao.py` e as figuras foram regeneradas;
   - as figuras e tabelas de `docs/` não são versionadas: o site só fica completo depois de
     executar os notebooks.
 
@@ -111,8 +114,7 @@ de 00 a 06 em ordem, alguém de fora da equipe reproduz todos os resultados. A b
 
 | Ação | Responsável | Prazo |
 |:---|:---|:---|
-| Fazer a classificação por família com divisão por endereço, à parte da avaliação temporal | Equipe Perai Perai | próxima iteração |
 | Buscar atributos do grafo de transações (vizinhança do endereço, histórico) em fonte externa | Equipe Perai Perai | próxima iteração |
 | Recalibrar o limiar com dados mais recentes e com a proporção real de `white` | Equipe + Compliance | antes de qualquer uso real |
 | Testar o classificador sem `tipo_endereco`, para medir quanto ele depende do formato | Equipe Perai Perai | próxima iteração |
-| Corrigir a formatação dos eixos das figuras com valores pequenos | Equipe Perai Perai | antes da entrega final |
+| Medir quanto a classificação por família depende da época (acrescentar a data aos atributos) | Equipe Perai Perai | próxima iteração |

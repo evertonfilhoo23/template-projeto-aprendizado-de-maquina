@@ -10,7 +10,7 @@ objetivo 3 (atividade das famílias no tempo) é descritivo e foi resolvido na
 
 | Tarefa | Objetivo | Notebook | Módulos |
 |:---|:-:|:---|:---|
-| Classificação: o endereço é ransomware? | 1 | `notebooks/04-1-modelagem-classificacao.ipynb` | `src/model/base.py`, `src/model/classificacao.py` |
+| Classificação: o endereço é ransomware? De qual família? | 1 | `notebooks/04-1-modelagem-classificacao.ipynb` | `src/model/base.py`, `src/model/classificacao.py` |
 | Regressão: quanto o endereço recebeu? | complementar | `notebooks/04-2-modelagem-regressao.ipynb` | `src/model/regressao.py` |
 | Agrupamento: que perfis existem? | 2 | `notebooks/04-3-modelagem-clusterizacao.ipynb` | `src/model/agrupamento.py` |
 | Anomalias: que endereços são atípicos? | 2 | `notebooks/04-4-modelagem-deteccao-anomalia.ipynb` | `src/model/anomalia.py` |
@@ -21,7 +21,8 @@ conferir as células. Os resultados desta página vêm da **execução completa*
 ## Problema
 
 **Classificação (objetivo 1):** dado o comportamento de um endereço Bitcoin num dia, estimar a
-probabilidade de ele ser ransomware, para ordenar uma fila de investigação de Compliance.
+probabilidade de ele ser ransomware, para ordenar uma fila de investigação de Compliance; e, dado
+que é ransomware, dizer de qual família.
 
 **Agrupamento e anomalias (objetivo 2):** sem usar o rótulo, descobrir perfis de comportamento
 e endereços atípicos que possam ser ransomware não catalogado. O rótulo só volta no fim, para
@@ -150,6 +151,42 @@ lineares ficam atrás, o que indica que as classes não se separam por fronteira
 
 ![Curva precisão-recall no teste](imagens/modelagem/classificacao/curva_pr.png)
 
+### Classificação por família (04-1, seção 8)
+
+**Problema.** Dado que o endereço é ransomware, de qual família ele é? O alvo é a
+`familia_grupo`: as 8 famílias com pelo menos 200 registros e `outras`.
+
+**Por que outra divisão.** Na divisão no tempo, CryptoWall, CryptoLocker e CryptXXX não têm
+nenhum registro em 2017, e o teste é 91% Cerber: não há como avaliar as famílias. A divisão é
+**por endereço** (`StratifiedGroupKFold`): todos os dias de um endereço ficam do mesmo lado, e a
+proporção das famílias se mantém. Dos 38.794 registros de ransomware (20.823 endereços), um quinto
+dos endereços fica para o teste (7.737 registros).
+
+**Técnica.** Regressão logística, KNN, árvore, floresta e LightGBM, com pesos por classe,
+escolhidos pelo **F1-macro** médio numa validação cruzada de 5 grupos, também por endereço. A
+referência é responder sempre a família mais comum.
+
+| Modelo | F1-macro na validação |
+|:---|:-:|
+| **LightGBM** | **0,458 ± 0,009** |
+| floresta aleatória | 0,457 ± 0,010 |
+| árvore de decisão | 0,422 ± 0,009 |
+| KNN | 0,377 ± 0,008 |
+| regressão logística | 0,216 ± 0,004 |
+
+**Resultado no teste:** F1-macro de **0,455** contra **0,054** do trivial; acurácia balanceada de
+0,503 contra 0,111. As famílias grandes são bem reconhecidas: recall de 0,915 no CryptXXX, de 0,837
+no Cerber, de 0,807 no Locky e de 0,576 no CryptoWall. As pequenas, não: 0,036 no DMALocker
+(28 registros no teste) e 0,200 em `outras`.
+
+!!! warning "Ressalva"
+    Cada família viveu numa época (veja a [análise exploratória](analise-exploratoria.md)). A data
+    não entra como atributo, mas o comportamento de uma época (valores de resgate, uso da rede)
+    pode ajudar a reconhecer a família. Este resultado mede **reconhecer famílias conhecidas**, e
+    não prever famílias futuras.
+
+![Matriz de confusão por família](imagens/modelagem/classificacao/matriz_confusao_familias.png)
+
 ### Regressão (04-2)
 
 **Técnica.** Alvo: `income_btc` em BTC, da base tratada; atributos: os outros sete (sem o
@@ -263,6 +300,8 @@ anomalias, nesta base, não encontra ransomware.
 - **O sinal é fraco:** o melhor classificador ordena os endereços cerca de 2,7 vezes melhor que o
   acaso no teste (PR-AUC de 0,025 contra 0,009). Isso não basta para uma fila de investigação
   sem muitos alarmes falsos (veja a [avaliação](avaliacao.md)).
+- **Por família, o sinal é forte:** dado que é ransomware, as famílias grandes são reconhecidas
+  pelo comportamento (F1-macro de 0,455 contra 0,054 do trivial), com a ressalva da época.
 - **Perfis existem, mas não são de ransomware:** os três grupos descrevem formas de movimentar
   moedas, comuns a `white` e ransomware.
 - **Ransomware não é anomalia nessas medidas:** ele se parece com o pagamento típico, e não com
@@ -276,7 +315,7 @@ mediana do valor recebido e a mediana de transações.
 | Arquivo | Conteúdo |
 |:---|:---|
 | `models/classificacao_ransomware.joblib` | KNN vencedor e lista de atributos; usado pelos notebooks 05 e 06 |
-| `models/metricas_classificacao.json` | validação de todos os modelos, notas no teste, recall por família e por endereço |
+| `models/metricas_classificacao.json` | validação de todos os modelos, notas no teste, recall por família e por endereço, e a classificação por família |
 | `models/regressao_income.joblib`, `metricas_regressao.json` | regressão quantílica e métricas |
 | `models/agrupamento_enderecos.joblib`, `metricas_agrupamento.json` | `Pipeline` com seleção das colunas e K-means (k = 3); nomes e perfis dos grupos |
 | `models/anomalia_enderecos.joblib`, `metricas_anomalia.json` | LOF, limiar e métricas |

@@ -45,3 +45,13 @@ def test_exibir_br():
     assert "1642204801" in html
     assert "2.655.821" in html
     assert "33,6" in html
+
+
+def test_rotulo_eixo_valores_pequenos_nao_repetem():
+    from src.formatacao import _rotulo_eixo
+
+    marcas = [0.0, 0.0025, 0.005, 0.0075, 0.01, 0.0125]
+    rotulos = [_rotulo_eixo(v, None) for v in marcas]
+    assert rotulos == ["0", "0,0025", "0,005", "0,0075", "0,01", "0,0125"]
+    assert _rotulo_eixo(0.1 + 0.2, None) == "0,3"  # ruído de ponto flutuante
+    assert _rotulo_eixo(1500.5, None) == "1.500,5"
