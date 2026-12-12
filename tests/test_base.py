@@ -1,63 +1,83 @@
 import json
 
+import numpy as np
 import pandas as pd
 import pytest
 
-from src.model.base import carregar_base_preparada, colunas_atributos, ordem_das_fases
+from src.model.base import carregar_base_preparada, colunas_atributos, divisoes_validacao
 
 
 def _base():
     return pd.DataFrame(
         {
-            "cenario": ["a", "a", "b"],
-            "host": ["h1", "h2", "h1"],
-            "minuto": [1, 1, 2],
+            "address": ["x", "y", "z"],
+            "year": [2015, 2016, 2017],
             "conjunto": ["treino", "treino", "teste"],
-            "n_alertas": [0.1, 0.2, 0.3],
-            "hora_seno": [0.5, 0.5, 0.1],
-            "fase": ["falso_positivo", "webshell", "falso_positivo"],
-            "ataque": [0, 1, 0],
-            "frac_ataque": [0.0, 1.0, 0.0],
-            "ataque_evento": [0, 1, 0],
+            "endereco_no_treino": [0, 0, 1],
+            "count": [0.1, 0.2, 0.3],
+            "length": [0.5, 0.5, 0.1],
+            "familia": ["white", "Locky", "Cerber"],
+            "familia_grupo": ["white", "Locky", "Cerber"],
+            "ransomware": [0, 1, 1],
         }
     )
 
 
-def test_colunas_atributos_ficam_entre_conjunto_e_fase():
-    assert colunas_atributos(_base()) == ["n_alertas", "hora_seno"]
+def test_colunas_atributos_ficam_entre_endereco_no_treino_e_familia():
+    assert colunas_atributos(_base()) == ["count", "length"]
 
 
 def test_colunas_atributos_sem_atributos_falha():
     with pytest.raises(ValueError):
-        colunas_atributos(_base().drop(columns=["n_alertas", "hora_seno"]))
+        colunas_atributos(_base().drop(columns=["count", "length"]))
 
 
 def _gravar(pasta, base, teste):
-    base.to_parquet(pasta / "janelas_1min_host_preparado.parquet", index=False)
-    split = {"treino": ["a"], "teste": teste}
-    (pasta / "split_cenarios.json").write_text(json.dumps(split), encoding="utf-8")
+    base.to_parquet(pasta / "bitcoinheist_preparado.parquet", index=False)
+    split = {"treino": [2015, 2016], "teste": teste, "monitoramento": [2018]}
+    (pasta / "split_temporal.json").write_text(json.dumps(split), encoding="utf-8")
 
 
-def test_carregar_base_confere_o_split(tmp_path):
-    _gravar(tmp_path, _base(), ["b"])
-    assert len(carregar_base_preparada(tmp_path)) == 3
+def test_carregar_base_confere_o_split_e_tira_o_endereco(tmp_path):
+    _gravar(tmp_path, _base(), [2017])
+    base = carregar_base_preparada(tmp_path)
+    assert len(base) == 3
+    assert "address" not in base.columns
+    assert "address" in carregar_base_preparada(tmp_path, com_endereco=True).columns
+
+
+def test_carregar_base_filtra_conjuntos(tmp_path):
+    _gravar(tmp_path, _base(), [2017])
+    base = carregar_base_preparada(tmp_path, conjuntos=["teste"])
+    assert base["conjunto"].tolist() == ["teste"]
 
 
 def test_carregar_base_com_split_divergente_falha(tmp_path):
-    _gravar(tmp_path, _base(), ["a"])
+    _gravar(tmp_path, _base(), [2016])
     with pytest.raises(ValueError):
         carregar_base_preparada(tmp_path)
 
 
-def test_ordem_das_fases_segue_a_escala(tmp_path):
-    pd.DataFrame(
-        {
-            "coluna": ["fase", "fase", "nivel_wazuh"],
-            "nivel": ["webshell", "falso_positivo", "3"],
-            "ordem": [2, 1, 1],
-        }
-    ).to_csv(tmp_path / "escala.csv", sep=";", index=False)
-    assert ordem_das_fases(tmp_path) == ["falso_positivo", "webshell"]
+def test_divisoes_validacao_janela_crescente_nao_ve_o_futuro():
+    anos = np.array([2013, 2014, 2014, 2015, 2015, 2016])
+    rodadas = divisoes_validacao(anos, [2015, 2016])
+    assert [a.tolist() for a, _ in rodadas] == [[0, 1, 2], [0, 1, 2, 3, 4]]
+    assert [v.tolist() for _, v in rodadas] == [[3, 4], [5]]
+
+
+def test_divisoes_validacao_respeita_as_mascaras_e_o_kfold():
+    grupos = np.array([0, 0, 1, 1, 2, 2])
+    no_ajuste = np.array([True, False, True, False, True, False])
+    na_validacao = ~no_ajuste
+    rodadas = divisoes_validacao(grupos, [1], no_ajuste, na_validacao, so_passado=False)
+    ajuste, validacao = rodadas[0]
+    assert ajuste.tolist() == [0, 4]
+    assert validacao.tolist() == [3]
+
+
+def test_divisoes_validacao_sem_linhas_falha():
+    with pytest.raises(ValueError):
+        divisoes_validacao(np.array([2015, 2016]), [2015])
 
 
 def test_grade_rapida_fica_com_a_primeira_combinacao():

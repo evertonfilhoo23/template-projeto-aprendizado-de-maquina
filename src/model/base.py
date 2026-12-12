@@ -1,8 +1,9 @@
-"""Leitura da base preparada e da divisão por cenário, comum às tarefas de modelagem.
+"""Leitura da base preparada e divisão no tempo, comuns às tarefas de modelagem.
 
-A base preparada (`janelas_1min_host_preparado.parquet`, gerada pelo notebook 03) tem, nesta
-ordem: as chaves da janela e a coluna `conjunto`, os atributos já escalonados e os rótulos.
-Os atributos são, por construção, as colunas entre `conjunto` e `fase`.
+A base preparada (`bitcoinheist_preparado.parquet`, gerada pelo notebook 03) tem, nesta
+ordem: as chaves do registro, a coluna `conjunto`, a marca `endereco_no_treino`, os atributos
+já escalonados e os alvos. Os atributos são, por construção, as colunas entre
+`endereco_no_treino` e `familia`.
 """
 
 from __future__ import annotations
@@ -13,46 +14,102 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 from sklearn.base import BaseEstimator, MetaEstimatorMixin, clone, is_classifier
 from sklearn.utils import get_tags
 from sklearn.utils.metaestimators import available_if
 
-PRIMEIRO_ROTULO = "fase"
+ARQUIVO_BASE = "bitcoinheist_preparado.parquet"
+ARQUIVO_SPLIT = "split_temporal.json"
 COLUNA_CONJUNTO = "conjunto"
-ROTULOS = ["fase", "ataque", "frac_ataque", "ataque_evento"]
+ULTIMA_ANTES_DOS_ATRIBUTOS = "endereco_no_treino"
+PRIMEIRO_ROTULO = "familia"
+ROTULOS = ["familia", "familia_grupo", "ransomware"]
+CONJUNTOS = ["treino", "teste", "monitoramento"]
 
 
 def colunas_atributos(base: pd.DataFrame) -> list[str]:
-    """Colunas de atributos da base preparada: as que ficam entre `conjunto` e `fase`."""
+    """Colunas de atributos: as que ficam entre `endereco_no_treino` e `familia`."""
     colunas = list(base.columns)
-    inicio = colunas.index(COLUNA_CONJUNTO) + 1
+    inicio = colunas.index(ULTIMA_ANTES_DOS_ATRIBUTOS) + 1
     fim = colunas.index(PRIMEIRO_ROTULO)
     if fim <= inicio:
-        raise ValueError("A base não tem atributos entre `conjunto` e `fase`.")
+        raise ValueError("A base não tem atributos entre `endereco_no_treino` e `familia`.")
     return colunas[inicio:fim]
 
 
-def carregar_base_preparada(pasta: str | Path = "../data/processed") -> pd.DataFrame:
-    """Lê `janelas_1min_host_preparado.parquet` e confere a divisão contra `split_cenarios.json`."""
-    pasta = Path(pasta)
-    base = pd.read_parquet(pasta / "janelas_1min_host_preparado.parquet")
-    split = ler_split(pasta)
-    no_teste = base["cenario"].astype(str).isin(split["teste"])
-    esperado = no_teste.map({True: "teste", False: "treino"})
-    if not (esperado == base[COLUNA_CONJUNTO]).all():
-        raise ValueError("A coluna `conjunto` não bate com split_cenarios.json.")
-    return base
-
-
 def ler_split(pasta: str | Path = "../data/processed") -> dict:
-    """Cenários de treino e de teste gravados pelo notebook 03."""
-    return json.loads((Path(pasta) / "split_cenarios.json").read_text(encoding="utf-8"))
+    """Anos de treino, teste e monitoramento gravados pelo notebook 03."""
+    return json.loads((Path(pasta) / ARQUIVO_SPLIT).read_text(encoding="utf-8"))
 
 
-def ordem_das_fases(pasta: str | Path = "../data/processed") -> list[str]:
-    """Fases na ordem da cadeia do ataque (`escala.csv`), começando por `falso_positivo`."""
-    escala = pd.read_csv(Path(pasta) / "escala.csv", sep=";", dtype={"nivel": str})
-    return escala.loc[escala["coluna"].eq("fase")].sort_values("ordem")["nivel"].tolist()
+def carregar_base_preparada(
+    pasta: str | Path = "../data/processed",
+    conjuntos: list[str] | None = None,
+    com_endereco: bool = False,
+) -> pd.DataFrame:
+    """Lê a base preparada e confere a coluna `conjunto` contra `split_temporal.json`.
+
+    - `conjuntos`: só as linhas desses conjuntos (por padrão, todas);
+    - `com_endereco`: inclui a coluna `address`. Fica de fora por padrão: não é atributo e,
+      como texto, ocupa quase metade da memória da base.
+    """
+    pasta = Path(pasta)
+    arquivo = pasta / ARQUIVO_BASE
+    colunas = pq.read_schema(arquivo).names
+    if not com_endereco:
+        colunas = [c for c in colunas if c != "address"]
+    filtro = [(COLUNA_CONJUNTO, "in", list(conjuntos))] if conjuntos else None
+    base = pd.read_parquet(arquivo, columns=colunas, filters=filtro)
+    base[COLUNA_CONJUNTO] = base[COLUNA_CONJUNTO].astype(str)
+
+    split = ler_split(pasta)
+    for conjunto in CONJUNTOS:
+        das_linhas = base[COLUNA_CONJUNTO].eq(conjunto)
+        if not base.loc[das_linhas, "year"].isin(split[conjunto]).all():
+            raise ValueError(f"A coluna `conjunto` não bate com {ARQUIVO_SPLIT} ({conjunto}).")
+    return base.reset_index(drop=True)
+
+
+# ---------------------------------------------------------------------------
+# Divisão para a validação: a mesma regra de ajuste e validação, com grupos diferentes
+# ---------------------------------------------------------------------------
+
+
+def divisoes_validacao(
+    grupos,
+    validar_em,
+    no_ajuste=None,
+    na_validacao=None,
+    so_passado: bool = True,
+) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Rodadas de validação, no formato que o `cv` do scikit-learn aceita.
+
+    Para cada grupo `g` de `validar_em`, a rodada ajusta nas linhas de outros grupos e valida
+    nas linhas do grupo `g`:
+
+    - `so_passado=True` (janela crescente no tempo): ajusta só nos grupos **menores** que `g`,
+      como anos anteriores; o modelo nunca vê o futuro;
+    - `so_passado=False`: ajusta em todos os outros grupos (k-fold comum);
+    - `no_ajuste` e `na_validacao`: máscaras de linhas que podem entrar no ajuste e na
+      validação. Servem para ajustar numa amostra (por exemplo, com menos `white`) e validar
+      noutra, com a proporção real das classes.
+
+    Devolve uma lista de pares (posições de ajuste, posições de validação).
+    """
+    grupos = np.asarray(grupos)
+    n = len(grupos)
+    no_ajuste = np.ones(n, bool) if no_ajuste is None else np.asarray(no_ajuste, bool)
+    na_validacao = np.ones(n, bool) if na_validacao is None else np.asarray(na_validacao, bool)
+    rodadas = []
+    for g in validar_em:
+        outros = grupos < g if so_passado else grupos != g
+        ajuste = np.flatnonzero(no_ajuste & outros)
+        validacao = np.flatnonzero(na_validacao & (grupos == g))
+        if len(ajuste) == 0 or len(validacao) == 0:
+            raise ValueError(f"A rodada do grupo {g} ficou sem linhas de ajuste ou de validação.")
+        rodadas.append((ajuste, validacao))
+    return rodadas
 
 
 # ---------------------------------------------------------------------------
@@ -81,7 +138,7 @@ def n_combinacoes(grade) -> int:
 def amostra_rapida(df: pd.DataFrame, por, frac: float, random_state=None) -> pd.DataFrame:
     """Sorteia `frac` das linhas de cada grupo de `por`, com pelo menos uma linha por grupo.
 
-    Mantém todos os grupos (cenários, fases raras) e a ordem original das linhas.
+    Mantém todos os grupos (anos, classes raras) e a ordem original das linhas.
     """
     if not 0 < frac <= 1:
         raise ValueError("frac precisa estar em (0, 1].")
