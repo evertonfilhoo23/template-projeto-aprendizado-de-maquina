@@ -69,7 +69,7 @@ O notebook 06 simula o uso com o ano de **2018** (monitoramento), que nenhuma et
 - **produção = treino:** a P(ransomware) do serviço, calculada a partir dos dados brutos, é
   idêntica à do modelo aplicado à base preparada nos 330.000 registros (diferença máxima de 0);
 - **volume:** 330.000 registros, 29.711 em alarme (9,0%), de 1.796 a 3.967 por mês;
-- **tempo:** mediana de 3,6 s por lote de cerca de 30 mil registros;
+- **tempo:** mediana de 3 a 4 s por lote de cerca de 30 mil registros (varia entre execuções);
 - **entradas inesperadas:** um endereço em formato novo (`bc1…`, Bech32) vira "tipo
   desconhecido" e gera aviso no monitoramento, em vez de quebrar o serviço.
 

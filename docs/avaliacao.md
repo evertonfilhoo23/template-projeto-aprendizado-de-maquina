@@ -85,7 +85,7 @@ O que destravaria cada um:
   - a comparação lado a lado com a validação aleatória, que mostrou o otimismo dela (0,080
     contra 0,036 de PR-AUC);
   - os notebooks com modo rápido, que permitem conferir tudo em minutos;
-  - as regras de dados em `src/`, com testes automatizados (84 testes).
+  - as regras de dados em `src/`, com testes automatizados (87 testes).
 - **O que atrasou:**
   - os notebooks de modelagem, avaliação e implantação vieram de um template feito para outra
     base (alertas de IDS) e precisaram ser reescritos;

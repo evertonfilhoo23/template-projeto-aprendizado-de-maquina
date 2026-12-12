@@ -109,9 +109,9 @@ No que tange ao campo ciência de dados dentro de projetos que envolvem essa ár
 
 |Ferramenta            | Descrição                            |
 |:---------------------|:--------------------------------     |
-|:simple-github: Gitlab|Gerenciar o controle de versões.      |
+|:simple-github: GitHub|Gerenciar o controle de versões.      |
 |:simple-uv: uv|Para gerenciamento de libs do projeto.|
 |:simple-python: uv python|Controle de versões do python.        |
 |:simple-jupyter:Jupyter notebook|Ambiente para escrever os scripts necessários.|
 |:fontawesome-solid-list-check: Python|Realizar as atividades de ETL, análise exploratória dos dados e construção de modelos preditivos, bem como atividades relacionadas.|
-|:material-bookshelf: Bibliotecas|Pandas, numpy Scrapy, Selenium, requests, scikit-learn, Matplotlib, Seaborn, Plotly, Folium.|
+|:material-bookshelf: Bibliotecas|pandas, NumPy, scikit-learn, XGBoost, LightGBM, CatBoost, UMAP, prince, rapidfuzz, Matplotlib, seaborn, Streamlit e MkDocs Material.|

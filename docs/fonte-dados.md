@@ -18,8 +18,8 @@ A extração utilizada é o arquivo único `BitcoinHeistData.csv` (~225 MB / 235
 | Coluna | Conteúdo |
 |:---|:---|
 | `address` | Endereço da carteira Bitcoin analisada (identificador — removido antes da modelagem) |
-| `year` | Ano da janela observada (2009 a 2018) |
-| `day` | Dia do ano (1 a 365/366) |
+| `year` | Ano da janela observada (a fonte descreve 2009 a 2018; os registros vão de 2011 a 2018) |
+| `day` | Dia do ano (1 a 365) |
 | `length` | Nº de rodadas de mistura (*mixing rounds*) na maior cadeia acíclica até o endereço |
 | `weight` | Soma da fração de moedas acumuladas por comportamento de fusão (*merge*) |
 | `count` | Quantidade de transações envolvidas no padrão de fusão (*merge*) |
@@ -39,7 +39,7 @@ O conjunto é disponibilizado como uma tabela única desnormalizada (CSV), sem p
 | Registros esperados | 2.916.697 |
 | Colunas | 10 |
 | Volume em disco (CSV) | ~225 MB |
-| Período | 2009 a 2018 |
+| Período | 2009 a 2018 segundo a fonte; registros de janeiro de 2011 a novembro de 2018 |
 
 ## Grão e conteúdo
 

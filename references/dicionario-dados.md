@@ -9,7 +9,7 @@
 | **Arquivo bruto** | `data/raw/BitcoinHeistData.csv` (~225 MB / 235.882.597 bytes) |
 | **Grão** | Endereço Bitcoin × janela de 24 horas |
 | **Dimensões esperadas** | 2.916.697 linhas × 10 colunas |
-| **Período temporal** | Janeiro de 2009 a dezembro de 2018 |
+| **Período temporal** | Janeiro de 2009 a dezembro de 2018 segundo a fonte; os registros vão de janeiro de 2011 a novembro de 2018 |
 | **Licença** | CC BY 4.0 |
 
 ---
@@ -19,8 +19,8 @@
 | Coluna | Tipo técnico | Tipo CRISP-DM | Significado oficial (UCI) | Unidade / Domínio e observações |
 | :--- | :--- | :--- | :--- | :--- |
 | `address` | `string` | Nominal (Identificador) | Endereço da carteira Bitcoin analisada | Hash de texto. **Não usar como feature** no modelo para evitar memorização/vazamento. |
-| `year` | `int` | Tempo | Ano em que a janela de 24h foi observada | `2009` a `2018`. Combinar com `day` para gerar a data real e fazer a divisão temporal treino/teste. |
-| `day` | `int` | Tempo | Dia do ano dentro do respectivo `year` | `1` a `365` (ou `366` em anos bissextos). |
+| `year` | `int` | Tempo | Ano em que a janela de 24h foi observada | `2011` a `2018` nos registros (a fonte descreve `2009` a `2018`). Combinar com `day` para gerar a data real e fazer a divisão temporal treino/teste. |
+| `day` | `int` | Tempo | Dia do ano dentro do respectivo `year` | `1` a `365`. |
 | `length` | `int` | Discreta | Quantifica rodadas de mistura (*mixing rounds*): nº de transações não-iniciais na maior cadeia acíclica desde uma transação inicial até o endereço | Inteiro `>= 0`. Mede quantas vezes as moedas passaram por novos endereços para ocultar a origem. |
 | `weight` | `float` | Contínua | Quantifica comportamento de fusão (*merge*): soma da fração de moedas vindas de transações iniciais que se acumulam no endereço por meio de fusões (mais entradas que saídas) | Decimal `> 0`. Possui cauda longa à direita — aplicar `log1p` antes de PCA/K-Means. |
 | `count` | `int` | Discreta | Também quantifica padrões de fusão (*merge*), porém medindo a **quantidade de transações** envolvidas no fluxo (em vez da fração de valor, como `weight`) | Inteiro `>= 1`. |
@@ -31,15 +31,21 @@
 
 ---
 
-## 3. Variáveis Derivadas Planejadas (Preparação dos Dados)
+## 3. Variáveis Derivadas (Preparação dos Dados)
 
-Para atender aos cinco tipos de dados da disciplina e viabilizar a modelagem sem vazamento:
+Criadas no notebook `02-ajustes-dados.ipynb`, com as regras em `src/data/bitcoinheist.py`:
 
 | Variável derivada | Tipo CRISP-DM | Regra de construção | Finalidade |
 | :--- | :--- | :--- | :--- |
-| `date` | Tempo | Conversão de `year` + `day` para data calendário | Análise temporal de atividade das famílias e divisão cronológica treino/teste. |
-| `is_ransomware` | Binária | `1` se `label != "white"`, `0` caso contrário | Alvo para classificação binária ("é ransomware ou não?"). |
-| `income_faixa` | Ordinal | Faixas sobre `income` (ex.: `baixo < médio < alto < crítico`) | Análise estratificada por porte do resgate e cobertura de variável ordinal. |
+| `data`, `mes`, `dia_semana` | Tempo | 1º de janeiro do `year` + `day` − 1 dias | Atividade das famílias no tempo e divisão cronológica treino/teste. |
+| `ransomware` | Binária | `1` se `label != "white"`, `0` caso contrário | Alvo da classificação binária ("é ransomware ou não?"). |
+| `fonte_rotulo`, `familia` | Nominal | Prefixo da fonte (`princeton`, `montreal`, `padua`) e o resto do `label`, com grafias unificadas | A família é o alvo multiclasse; a fonte é vazamento e não entra no modelo. |
+| `familia_grupo` | Nominal | Famílias com pelo menos 200 registros; as demais em `outras` | Alvo multiclasse com classes que dá para aprender. |
+| `income_btc` | Contínua | `income` / 100.000.000 | Valor recebido em BTC. |
+| `tipo_endereco` | Nominal | 1º caractere do endereço: `1` = P2PKH, `3` = P2SH | Atributo do modelo. |
+| `faixa_income` | Ordinal | até 1 < 1 a 10 < 10 a 100 < 100 a 1.000 < acima de 1.000 BTC | Interpretação por porte do valor recebido. |
+| `faixa_length` | Ordinal | sem mistura (0) < curta < média < longa < teto (144) | Interpretação pela profundidade da mistura. |
+| `rotulo_suspeito` | Binária | `1` para CryptoLocker anterior a setembro de 2013 | Controle: tira o registro do treino. |
 
 ---
 
@@ -51,4 +57,4 @@ Para atender aos cinco tipos de dados da disciplina e viabilizar a modelagem sem
 4. **Assimetria à direita (*Right Skewness*):** Endereços de ransomware apresentam forte assimetria à direita nas distribuições das features numéricas (especialmente `income` e `weight`). Transformações como `np.log1p` são essenciais para algoritmos sensíveis à escala (K-Means, GMM, PCA, KNN).
 5. **Regra de Ouro (Anti-vazamento):**
    - **Supervisionado:** dividir treino e teste respeitando o **tempo** (`year`/`date`), nunca por embaralhamento aleatório. Remover `address`.
-   - **Não supervisionado:** remover `label` (e `is_ransomware`) antes da modelagem, utilizando o rótulo apenas *a posteriori* para validar clusters ou anomalias.
+   - **Não supervisionado:** remover `label` (e `ransomware`, `familia`, `familia_grupo`) antes da modelagem, utilizando o rótulo apenas *a posteriori* para validar clusters ou anomalias.
