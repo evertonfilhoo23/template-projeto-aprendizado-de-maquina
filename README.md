@@ -20,6 +20,9 @@ O projeto aplica a metodologia **CRISP-DM** sobre dados reais de transações Bi
     detectores de anomalia, validados depois com os rótulos.
   - Resultado: três perfis de movimentação de moedas, que não reproduzem as famílias; o
     ransomware não aparece como anomalia nessas medidas.
+- **Comparar as famílias entre si (agrupamento hierárquico)**
+  - Resultado: Cerber e CryptXXX são as mais parecidas, seguidas de CryptoWall e CryptoLocker.
+    Cada dupla é da mesma época, o que pode explicar parte da semelhança.
 - **Mapear a atividade temporal das famílias (análise exploratória)**
   - Data real (`year` + `day`), período de atividade de cada família, distribuições em escala
     log e limitações da base (`white` limitado a 1.000 por dia, rótulo ruidoso).
@@ -39,6 +42,7 @@ Detalhes na documentação: [Modelagem](docs/modelagem.md) e [Avaliação](docs/
   - `04-2-modelagem-regressao.ipynb`: regressão do valor recebido (`income_btc`);
   - `04-3-modelagem-clusterizacao.ipynb`: agrupamento dos endereços;
   - `04-4-modelagem-deteccao-anomalia.ipynb`: detecção de anomalias;
+  - `04-5-familias-parecidas.ipynb`: que famílias se comportam de forma parecida;
   - `05-avaliacao.ipynb`: critérios de sucesso, incerteza e política de alarme;
   - `06-implantacao.ipynb`: o classificador como serviço, aplicado a 2018;
   - `arquivo/`: a sequência anterior de notebooks, só para consulta.
@@ -50,9 +54,9 @@ Detalhes na documentação: [Modelagem](docs/modelagem.md) e [Avaliação](docs/
 Os notebooks de modelagem têm um modo rápido (`RAPIDO = True`), que roda em poucos minutos para
 conferir as células. Os resultados da documentação vêm da execução completa (`RAPIDO = False`).
 
-As pastas `data/processed/`, `models/` e as figuras de `docs/imagens/` e `docs/tabelas/` não
-são versionadas: executar os notebooks de `00` a `06`, em ordem, recria tudo. Execute-os antes
-de subir a documentação, para que as figuras apareçam.
+As pastas `data/processed/` e `models/` e a maior parte das figuras e tabelas da análise
+exploratória não são versionadas: executar os notebooks de `00` a `06`, em ordem, recria tudo. As
+figuras usadas na documentação são versionadas.
 
 ## Utilização
 
@@ -67,7 +71,7 @@ A base não é versionada. Baixe o ZIP do
 ### Reproduzir os resultados
 
 1. `uv sync`, para instalar as dependências;
-2. execute os notebooks em ordem: `00`, `01`, `02`, `03`, `04-1` a `04-4`, `05` e `06`. Nos de
+2. execute os notebooks em ordem: `00`, `01`, `02`, `03`, `04-1` a `04-5`, `05` e `06`. Nos de
    modelagem, use `RAPIDO = False` para a execução completa (a do `04-1` leva cerca de 12
    minutos; a sequência inteira, cerca de 35);
 3. com os modelos gravados em `models/`, a interface web (`uv run invoke app`) e a documentação

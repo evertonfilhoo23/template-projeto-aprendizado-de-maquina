@@ -12,8 +12,8 @@ levou para a preparação e a modelagem.
 | `notebooks/01-analise-exploratoria.ipynb` | 1, 2, 3 | o roteiro de oito etapas abaixo, sobre a base inteira | figuras em `docs/imagens/eda/`, tabelas em `docs/tabelas/eda/` |
 
 A coluna **Objetivo** segue a numeração dos [critérios de sucesso](criterios-sucesso.md). Cada
-figura tem ao lado a tabela que a produziu. As duas pastas não são versionadas: executar o
-notebook 01 as recria (leva alguns minutos, são 2,9 milhões de linhas).
+figura tem ao lado a tabela que a produziu. Só as três figuras desta página são versionadas:
+executar o notebook 01 recria as demais (leva alguns minutos, são 2,9 milhões de linhas).
 
 ## Roteiro
 

@@ -199,18 +199,19 @@ cython_debug/
 !/data/**/.gitkeep
 
 ### Saídas da análise exploratória (notebooks/01-analise-exploratoria.ipynb) ###
-# Figuras e tabelas são regeneradas ao executar o notebook; só os .gitkeep são versionados.
+# Figuras e tabelas são regeneradas ao executar o notebook; só as figuras citadas em docs/ são
+# versionadas.
 docs/imagens/eda/*
 !docs/imagens/eda/.gitkeep
+!docs/imagens/eda/univariada-temporal-vida-das-familias.png
+!docs/imagens/eda/bivariada-classe-tamanho-do-efeito.png
+!docs/imagens/eda/correlacao.png
 docs/tabelas/eda/*
 !docs/tabelas/eda/.gitkeep
 
 ### Saídas dos notebooks de modelagem, avaliação e implantação ###
-# Figuras, modelos treinados, métricas e relatórios (inclusive os HTML de reports/) são
-# regenerados ao executar os notebooks; só os .gitkeep são versionados.
-docs/imagens/modelagem/
-docs/imagens/avaliacao/
-docs/imagens/implantacao/
+# Modelos treinados, métricas e relatórios (inclusive os HTML de reports/) são regenerados ao
+# executar os notebooks; só os .gitkeep são versionados. As figuras são versionadas.
 /models/*
 !/models/.gitkeep
 /reports/**

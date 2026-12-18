@@ -1,6 +1,6 @@
-"""Detecção de anomalias nas janelas de 1 minuto por host (tarefa 5).
+"""Detecção de anomalias nos endereços Bitcoin por dia (notebook 04-4).
 
-Os detectores aprendem só com janelas **normais** (sem ataque) e pontuam janelas novas. Todos
+Os detectores aprendem só com registros **normais** (`white`) e pontuam registros novos. Todos
 seguem a convenção do scikit-learn para detectores de anomalia:
 
 - `score_samples`: maior = mais normal;
@@ -41,8 +41,8 @@ class ZScoreDetector(BaseEstimator, OutlierMixin):
     - `robust=False`: z = (x - média) / desvio, limiar 3;
     - `robust=True`: z modificado = (x - mediana) / (1,4826 · MAD), limiar 3,5.
 
-    Colunas sem variação no treino (um tipo de alerta que nunca aparece no normal) recebem
-    a escala `escala_minima`: qualquer valor diferente do visto no treino fica muito longe.
+    Colunas sem variação no treino recebem a escala `escala_minima`: qualquer valor
+    diferente do visto no treino fica muito longe.
     """
 
     def __init__(self, robust=False, threshold=None, escala_minima=0.01):
@@ -118,8 +118,8 @@ class IQRDetector(BaseEstimator, OutlierMixin):
 class AutoencoderDetector(BaseEstimator, OutlierMixin):
     """Rede neural treinada para reconstruir a própria entrada passando por um gargalo.
 
-    O score de anomalia é o erro quadrático médio de reconstrução da janela. O limiar é o
-    percentil `1 - contamination` desse erro nas janelas de treino.
+    O score de anomalia é o erro quadrático médio de reconstrução do registro. O limiar é o
+    percentil `1 - contamination` desse erro nos registros de treino.
     """
 
     def __init__(

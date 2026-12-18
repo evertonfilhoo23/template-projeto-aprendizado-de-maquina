@@ -42,7 +42,7 @@ O sucesso do projeto é dado pela completude dos objetivos de negócio definidos
     - [x] Aplicação de `log1p` e padronização em `income` e `weight` antes de algoritmos baseados em distância.
     - [x] Validação *a posteriori* dos clusters/anomalias comparando com os rótulos conhecidos.
 
-    **Entrega:** notebooks `04-3-modelagem-clusterizacao.ipynb` e `04-4-modelagem-deteccao-anomalia.ipynb` e análise registrada em [`docs/modelagem.md`](modelagem.md).
+    **Entrega:** notebooks `04-3-modelagem-clusterizacao.ipynb`, `04-4-modelagem-deteccao-anomalia.ipynb` e `04-5-familias-parecidas.ipynb` e análise registrada em [`docs/modelagem.md`](modelagem.md).
 
     !!! warning "Ressalva conhecida"
         Como a classe `white` significa "não identificado como ransomware" (e não "garantidamente legítimo"), anomalias apontadas entre endereços `white` não podem ser confirmadas como verdadeiros ou falsos positivos sem investigação externa na blockchain.
@@ -70,7 +70,7 @@ O sucesso do projeto é dado pela completude dos objetivos de negócio definidos
 | Objetivo | Critérios de aceite | Concluídos | Observação |
 |:---|:-:|:-:|---|
 | 1. Detecção supervisionada de ransomware | 3 | 3 | Família com divisão por endereço (F1-macro 0,455); o binário fica abaixo das metas de desempenho do notebook 05 |
-| 2. Agrupamento e detecção de anomalias | 3 | 3 | Os grupos não reproduzem as famílias e os detectores não encontram ransomware: resultado negativo, mas validado |
+| 2. Agrupamento e detecção de anomalias | 3 | 3 | Os grupos de endereços não reproduzem as famílias; entre famílias, Cerber e CryptXXX, e CryptoWall e CryptoLocker, são parecidas; os detectores não encontram ransomware: resultado negativo, mas validado |
 | 3. Mapeamento temporal e perfil das famílias | 3 | 3 | Período real da base: janeiro de 2011 a novembro de 2018 |
 | **Total** | **9** | **9** | Detalhes em [Avaliação dos resultados](avaliacao.md) |
 

@@ -26,7 +26,7 @@ consulta.
 
 ???+ abstract "Fase 5: Modelagem"
     - [x] Gerar o desenho do experimento da modelagem
-    - [x] Gerar os notebooks da modelagem (`04-1` a `04-4`, executados no modo completo)
+    - [x] Gerar os notebooks da modelagem (`04-1` a `04-5`, executados por completo)
     - [x] Produzir o relatório com os resultados ([Modelagem dos dados](modelagem.md))
     - [x] Classificação por família (F1-macro), com divisão por endereço (04-1, seção 8)
 

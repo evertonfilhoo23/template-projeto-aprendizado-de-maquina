@@ -85,7 +85,7 @@ O que destravaria cada um:
   - a comparação lado a lado com a validação aleatória, que mostrou o otimismo dela (0,080
     contra 0,036 de PR-AUC);
   - os notebooks com modo rápido, que permitem conferir tudo em minutos;
-  - as regras de dados em `src/`, com testes automatizados (87 testes).
+  - as regras de dados em `src/`, com testes automatizados (68 testes).
 - **O que atrasou:**
   - os notebooks de modelagem, avaliação e implantação vieram de um template feito para outra
     base (alertas de IDS) e precisaram ser reescritos;
@@ -97,8 +97,9 @@ O que destravaria cada um:
     seção 8), com divisão por endereço;
   - as figuras com eixos de valores pequenos saíam com rótulos repetidos; a formatação foi
     corrigida em `src/formatacao.py` e as figuras foram regeneradas;
-  - as figuras e tabelas de `docs/` não são versionadas: o site só fica completo depois de
-    executar os notebooks.
+  - a pergunta sobre famílias parecidas só foi respondida no fim, no notebook 04-5, com a
+    hierárquica sobre famílias;
+  - as figuras usadas no site não eram versionadas e apareciam quebradas; agora são.
 
 **Reprodutibilidade:** com a base bruta em `data/raw/`, `uv sync` e a execução dos notebooks
 de 00 a 06 em ordem, alguém de fora da equipe reproduz todos os resultados. A base é pública

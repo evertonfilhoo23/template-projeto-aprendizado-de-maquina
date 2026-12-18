@@ -24,7 +24,7 @@
 
 ???+ abstract "Fase 5: Modelagem"
     - [x] Gerar desenho do experimento da modelagem (supervisionado e não supervisionado)
-    - [x] Gerar notebooks da modelagem (`04-1` a `04-4`)
+    - [x] Gerar notebooks da modelagem (`04-1` a `04-5`)
     - [x] Produzir relatório com os resultados ([Modelagem dos dados](modelagem.md))
 
 ???+ abstract "Fase 6: Avaliação"

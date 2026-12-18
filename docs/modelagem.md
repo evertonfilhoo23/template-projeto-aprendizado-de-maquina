@@ -13,6 +13,7 @@ objetivo 3 (atividade das famílias no tempo) é descritivo e foi resolvido na
 | Classificação: o endereço é ransomware? De qual família? | 1 | `notebooks/04-1-modelagem-classificacao.ipynb` | `src/model/base.py`, `src/model/classificacao.py` |
 | Regressão: quanto o endereço recebeu? | complementar | `notebooks/04-2-modelagem-regressao.ipynb` | `src/model/regressao.py` |
 | Agrupamento: que perfis existem? | 2 | `notebooks/04-3-modelagem-clusterizacao.ipynb` | `src/model/agrupamento.py` |
+| Famílias parecidas: quais se comportam de forma semelhante? | 2 | `notebooks/04-5-familias-parecidas.ipynb` | no próprio notebook (SciPy) |
 | Anomalias: que endereços são atípicos? | 2 | `notebooks/04-4-modelagem-deteccao-anomalia.ipynb` | `src/model/anomalia.py` |
 
 Todos os notebooks têm um **modo rápido** (`RAPIDO = True`), que roda em poucos minutos para
@@ -241,6 +242,29 @@ foge do padrão são valores altos, e não os resgates.
 
 ![Grupos × famílias](imagens/modelagem/agrupamento/grupos_x_familias.png)
 
+### Famílias parecidas (04-5)
+
+**Problema.** Que famílias se comportam de forma parecida? O agrupamento de endereços não responde,
+porque todas as famílias se concentram no mesmo grupo. Aqui cada ponto é uma **família inteira**.
+
+**Técnica.** Agrupamento **hierárquico** (ligação média) das 8 famílias com pelo menos 200 registros.
+A distância entre duas famílias é a média, nas seis medidas (em `log1p`, padronizadas), da distância
+de Wasserstein entre as distribuições. A estabilidade vem de 200 reamostragens por endereço, com a
+árvore cortada em três grupos.
+
+| Famílias | Distância | Juntas nas reamostragens | Leitura |
+|:---|:-:|:-:|:---|
+| **Cerber e CryptXXX** | 0,134 | 100% | parecidas: perto de 1 BTC, `weight` baixo |
+| **CryptoWall e CryptoLocker** | 0,249 | 93% | parecidas: cerca de 2 BTC, duas transações |
+| DMALocker com CryptoWall | 0,262 | 77,5% | provável |
+| Locky, DMALockerv3 e NoobCrypt | — | até 64% | sem par estável |
+
+!!! warning "Ressalva"
+    Os dois pares firmes são de famílias **da mesma época**. Parte da semelhança pode vir do preço
+    do Bitcoin e do uso da rede no período; o resultado não prova ligação entre os grupos criminosos.
+
+![Dendrograma e distância entre as famílias](imagens/modelagem/familias/dendrograma_familias.png)
+
 ### Detecção de anomalias (04-4)
 
 **Técnica.** Detectores ajustados **só com `white`** (2% dos `white` do treino), avaliados pela
@@ -264,9 +288,15 @@ O limiar de alarme é o percentil 99 do score nos `white` do treino.
 1,2% dos `white` em alarme, como previsto, mas só 0,3% dos ransomware.
 
 O ransomware é **mais "normal"** que os `white`: resgates têm valores e transações típicos (1 a 10
-BTC, uma transação), e os endereços mais estranhos são `white` de comportamento extremo. O
-Z-Score já mostrava isso: marca 1,18% dos `white` e só 0,14% dos ransomware. A detecção de
-anomalias, nesta base, não encontra ransomware.
+BTC, uma transação). O Z-Score já mostrava isso: marca 1,18% dos `white` e só 0,14% dos ransomware.
+A detecção de anomalias, nesta base, não encontra ransomware.
+
+!!! note "Os alarmes do LOF não são endereços extremos"
+    Os 15 registros de maior score no teste são `white` comuns: 1 transação e 1,00 BTC. O LOF
+    compara a densidade de cada ponto com a dos vizinhos, e a base tem pilhas de registros quase
+    iguais em valores redondos. Quem está ao lado de uma pilha parece isolado em relação a ela, sem
+    ser incomum. Numa réplica do LOF com 60 mil `white` de 2017, só 2,5% dos 600 de maior valor
+    entraram em alarme.
 
 ![Comparação dos detectores](imagens/modelagem/anomalias/comparacao_detectores.png)
 
@@ -304,8 +334,10 @@ anomalias, nesta base, não encontra ransomware.
   pelo comportamento (F1-macro de 0,455 contra 0,054 do trivial), com a ressalva da época.
 - **Perfis existem, mas não são de ransomware:** os três grupos descrevem formas de movimentar
   moedas, comuns a `white` e ransomware.
-- **Ransomware não é anomalia nessas medidas:** ele se parece com o pagamento típico, e não com
-  o extremo.
+- **Duas duplas de famílias se parecem:** Cerber e CryptXXX, e CryptoWall e CryptoLocker, com a
+  ressalva de que cada dupla é da mesma época.
+- **Ransomware não é anomalia nessas medidas:** ele se parece com o pagamento típico. Já os
+  alarmes do LOF refletem os valores redondos repetidos na base, e não comportamento extremo.
 
 Os nomes dos grupos (`G0 · 2,52 BTC · 1 tx`) seguem uma regra explícita: o número do grupo, a
 mediana do valor recebido e a mediana de transações.
@@ -321,4 +353,5 @@ mediana do valor recebido e a mediana de transações.
 | `models/anomalia_enderecos.joblib`, `metricas_anomalia.json` | LOF, limiar e métricas |
 | `docs/imagens/modelagem/<tarefa>/*.png` | figuras de cada notebook |
 
-Os arquivos de `models/` e as figuras não são versionados: executar os notebooks os recria.
+Os arquivos de `models/` não são versionados: executar os notebooks os recria. As figuras de
+`docs/imagens/modelagem/` são versionadas, para aparecerem no site e no GitHub.
